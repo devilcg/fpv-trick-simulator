@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FPV 트릭 바이블</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Bebas+Neue&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* VOICE: 비행 교관의 브리핑 화면 — 짧고 단호하게
+   IDEA: FPV 고글 OSD + 녹화 카메라 프레임 (레퍼런스 RICKSBIGPICTURE 스타일)
+   PICTURE: 3D 비행 궤적 + 아크로 스틱 입력이 실시간으로 함께 움직임
+   COLOUR/TYPE: 검정 바탕, 라임 #e3f04c 강조, 경고는 코랄 #f06b52 / Black Han Sans + Bebas Neue + JetBrains Mono + Pretendard
+   LAYOUT: 모바일 1열(제목→화면→스틱→타임라인 고정), 태블릿 이상 2열 */
+:root{color-scheme:dark;--bg:#0a0b08;--p:#121410;--ln:#262a1f;--ink:#f1f2ec;--mu:#8e9381;--lm:#e3f04c;--rd:#f06b52;--mono:'JetBrains Mono',ui-monospace,monospace;--kr:'Black Han Sans','Pretendard',sans-serif;--en:'Bebas Neue',Impact,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:radial-gradient(120% 60% at 80% 0%,#1c2210 0%,var(--bg) 55%) fixed,var(--bg);color:var(--ink);font:16px/1.55 'Pretendard',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--lm);outline-offset:2px}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+</head>
+<body>
+
+<style>
+.wrap{max-width:1180px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+.bar{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--ln);padding:8px 0 10px;font:700 13px var(--mono);letter-spacing:.08em}
+.bar .sq{width:12px;height:12px;background:var(--lm);flex:none}
+.bar .r{margin-left:auto;color:var(--mu)}
+/* 드론에듀패스 홈으로 */
+.home{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--ln);color:var(--ink);text-decoration:none;font:700 12px var(--mono);letter-spacing:.06em;white-space:nowrap;flex:none}
+.home:hover{border-color:var(--lm);color:var(--lm)}
+.bar .r+.home{margin-left:4px}
+@media (max-width:420px){.home .hx{display:none}}
+.bk{width:44px;height:44px;display:grid;place-items:center;margin-left:-10px}
+#lib h1{font:400 clamp(36px,8vw,52px)/1.05 var(--kr);margin:22px 0 4px}
+#lib .lead{color:var(--mu);margin:0 0 18px;max-width:60ch}
+.prog{display:flex;align-items:center;gap:12px;font:700 13px var(--mono);color:var(--mu);margin-bottom:14px}
+.prog i{flex:1;height:4px;background:var(--ln);position:relative}.prog i b{position:absolute;inset:0 auto 0 0;background:var(--lm)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tools input{flex:1 1 200px;height:44px;border:1px solid var(--ln);background:var(--p);color:var(--ink);padding:0 14px;font-size:16px;border-radius:0}
+.chip{height:44px;padding:0 16px;border:1px solid var(--ln);font:700 13px var(--mono);letter-spacing:.06em;white-space:nowrap}
+.chip.on{background:var(--lm);color:#111;border-color:var(--lm)}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;padding-bottom:40px}
+.card{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:16px;border:1px solid var(--ln);background:linear-gradient(180deg,#14170f,#0f110c);text-decoration:none;position:relative}
+.card:hover{border-color:var(--lm)}
+.card .no{font:400 40px/1 var(--en);color:transparent;-webkit-text-stroke:1px #59602f}
+.card b{display:block;font:400 22px/1.15 var(--kr)}.card i{font:400 18px var(--en);letter-spacing:.06em;color:var(--mu);font-style:normal}
+.lvb{font:700 12px var(--mono);padding:4px 8px;border:1px solid currentColor}
+.l1{color:#9fd36b}.l2{color:var(--lm)}.l3{color:var(--rd)}
+.ok{position:absolute;top:8px;right:10px;font:700 11px var(--mono);color:#111;background:var(--lm);padding:2px 6px}
+.empty{color:var(--mu)}
+</style>
+<div class="wrap" id="lib">
+  <div class="bar"><span class="sq"></span>DRONE EDUPASS<span class="r">FPV TRICKS</span><a class="home" href="https://droneedupass.co.kr" aria-label="드론에듀패스 홈으로">← 홈<span class="hx">&nbsp;드론에듀패스</span></a></div>
+  <h1>FPV 프리스타일 트릭 바이블</h1>
+  <p class="lead">트릭마다 전체 동작 → 단계별 스틱 입력 → 자주 하는 실수 → 습득 루틴 순서로 익힙니다. 타임라인을 끌어 원하는 구간만 반복하세요.</p>
+  <div class="prog"><span id="pc">MASTER 0/0</span><i><b id="pb" style="width:0"></b></i></div>
+  <div class="tools"><input id="q" type="search" placeholder="트릭 검색 (예: 파워루프, trippy)" aria-label="트릭 검색">
+    <button class="chip on" data-lv="0">전체</button><button class="chip" data-lv="1">입문</button><button class="chip" data-lv="2">중급</button><button class="chip" data-lv="3">고급</button></div>
+  <div id="list"></div>
+</div>
+
+<style>
+#tr{display:none}
+#tr.on{display:block}
+.g{display:grid;gap:14px}
+@media(min-width:960px){.g{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}.side{position:sticky;top:12px}}
+.modes{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:12px 0 4px;margin:0 -2px}
+.modes::-webkit-scrollbar{display:none}
+.modes .chip{flex:none;height:40px;padding:0 13px}
+.modes .chip.miss.on{background:var(--rd);border-color:var(--rd)}
+.ttl{position:relative;padding:10px 0 4px;min-height:132px}
+.eb{font:700 13px var(--mono);letter-spacing:.14em;color:var(--lm)}
+.eb.red{color:var(--rd)}
+.ttl h2{font:400 clamp(34px,9vw,52px)/1.05 var(--kr);margin:6px 0 0;max-width:80%;text-wrap:balance}
+.ttl .en{font:400 clamp(20px,4.6vw,28px)/1 var(--en);letter-spacing:.05em;color:var(--mu);margin-top:4px}
+.ttl .sub{color:#cfd2c4;margin:6px 0 0;font-size:16px}
+.big{position:absolute;right:0;top:0;font:400 clamp(84px,22vw,128px)/1 var(--en);color:transparent;-webkit-text-stroke:1.5px #4e5528;pointer-events:none}
+.dots{display:flex;gap:6px;margin-top:10px}.dots i{width:22px;height:5px;background:#3a3f2c}.dots i.on{background:var(--lm)}
+.view{position:relative;aspect-ratio:4/3;max-height:64vh;width:100%;background:#0d0f0b;border:1px solid #2c3123;overflow:hidden;touch-action:none}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cn{position:absolute;width:22px;height:22px;border:3px solid var(--lm);pointer-events:none}
+.cn.a{left:-1px;top:-1px;border-right:0;border-bottom:0}.cn.b{right:-1px;top:-1px;border-left:0;border-bottom:0}.cn.c{left:-1px;bottom:-1px;border-right:0;border-top:0}.cn.d{right:-1px;bottom:-1px;border-left:0;border-top:0}
+.osd{position:absolute;font:700 13px var(--mono);letter-spacing:.06em;pointer-events:none;text-shadow:0 1px 2px #000}
+.osd.tl{left:14px;top:12px;color:#b9bdaf}.osd.tr{right:14px;top:12px;color:var(--rd)}
+.osd.tr::after{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--rd);margin-left:8px;animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+.osd.bl{left:14px;bottom:12px;color:#d9dccf;display:flex;gap:14px;flex-wrap:wrap}
+#tags{position:absolute;right:12px;top:40px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none;max-width:70%}
+.tag{font:400 clamp(16px,4vw,22px)/1 var(--en);letter-spacing:.05em;background:var(--lm);color:#111;padding:5px 9px 3px}
+.tag.r{background:var(--rd)}
+#cc{position:absolute;left:50%;bottom:42px;transform:translateX(-50%);width:max-content;max-width:88%;text-align:center;font:600 15px/1.35 'Pretendard',sans-serif;background:rgba(0,0,0,.72);color:#fff;padding:6px 12px;pointer-events:none}
+#cc:empty{display:none}
+.vbtn{display:flex;gap:6px;align-items:center;margin-top:8px}.vbtn #hint{margin-right:auto;font:500 12px var(--mono);color:#6d7262}
+.vbtn button{height:40px;flex:none;padding:0 10px;font:700 12px var(--mono);background:rgba(10,11,8,.75);border:1px solid #3b412d;color:#d8dbcd}
+.vbtn button.on{color:#111;background:var(--lm);border-color:var(--lm)}
+#flash{position:absolute;inset:0;background:rgba(240,107,82,.32);opacity:0;transition:opacity .25s;pointer-events:none}
+#flash.on{opacity:1}
+#toast{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:#e3f04c;color:#111;font:700 14px 'Pretendard',sans-serif;padding:10px 14px;max-width:86%;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}#toast.on{opacity:1}
+@media(max-width:420px){.vbtn #hint{display:none}.vbtn{justify-content:flex-end}}
+</style>
+<div class="wrap" id="tr">
+  <div class="bar"><a class="bk" href="#" aria-label="트릭 목록으로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 4 7 12l8 8"/></svg></a><span class="sq"></span><span id="trn">TRICK</span><span class="r" id="trl">LV</span><a class="home" href="https://droneedupass.co.kr" aria-label="드론에듀패스 홈으로">← 홈<span class="hx">&nbsp;드론에듀패스</span></a></div>
+  <nav class="modes" id="modes" aria-label="학습 단계"></nav>
+  <div class="g">
+    <div>
+      <div class="ttl"><div class="eb" id="eb"></div><h2 id="h2"></h2><div class="en" id="ten"></div><p class="sub" id="sub"></p><div class="dots" id="dots"></div><div class="big" id="big"></div></div>
+      <div class="view" id="view"><canvas id="cv"></canvas>
+        <span class="cn a"></span><span class="cn b"></span><span class="cn c"></span><span class="cn d"></span>
+        <div class="osd tl" id="camlbl">CAM_3D</div><div class="osd tr">REC</div>
+        <div id="tags"></div><div id="cc"></div>
+        <div class="osd bl" id="hud"></div>
+        <div id="flash"></div><div id="toast" role="status"></div><div id="rcOv" aria-live="polite"></div>
+      </div>
+      <div class="vbtn"><span id="hint">드래그 회전 · 핀치 줌 · 더블탭 리셋</span><button id="bCC" class="on" aria-pressed="true">CC EN</button><button id="bVo" aria-pressed="false">VOICE OFF</button><button id="bCam">FPV</button></div>
+    </div>
+    <div class="side">
+      <style>
+      .sticks{border:1px solid var(--ln);background:var(--p);padding:12px 12px 10px}
+      .sh{display:flex;justify-content:space-between;align-items:center;font:700 13px var(--mono);letter-spacing:.08em;color:var(--lm)}
+      .sh button{height:36px;padding:0 10px;border:1px solid #3b412d;font:700 12px var(--mono);color:#d8dbcd}
+      .sr{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:end;margin-top:8px}
+      .st{display:flex;flex-direction:column;align-items:center;gap:4px;font:700 12px var(--mono);color:var(--mu)}
+      .st canvas{width:min(30vw,124px);aspect-ratio:1;display:block}
+      .thr{display:flex;flex-direction:column;align-items:center;gap:4px;font:700 12px var(--mono);color:var(--mu)}
+      .thr i{display:block;width:30px;height:min(26vw,104px);background:#1d2017;position:relative;background-image:repeating-linear-gradient(0deg,transparent 0 9px,#2e3326 9px 10px)}
+      .thr i b{position:absolute;left:0;right:0;bottom:0;background:var(--lm)}
+      .thr strong{font:400 30px/1 var(--en);color:var(--ink)}
+      .rd{margin-top:8px;font:700 13px var(--mono);color:#d8dbcd;min-height:20px;text-align:center}
+      .lg{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font:500 12px var(--mono);color:var(--mu)}
+      .lg span{display:flex;align-items:center;gap:5px}.lg i{display:inline-block}
+      .sq2{width:10px;height:10px;background:var(--lm)}.ln2{width:16px;height:4px;background:linear-gradient(90deg,transparent,var(--lm))}
+      .rg2{width:10px;height:10px;border:2px solid var(--rd);border-radius:50%}.dl2{width:16px;border-top:2px dashed #8e9381}
+      .note{font:500 11px var(--mono);color:#6d7262;text-align:center;margin-top:4px;letter-spacing:.04em}
+      </style>
+      <div class="sticks">
+        <div class="sh"><span>INPUT // ACRO</span><button id="bMode" aria-label="조종 모드 전환">MODE 2</button></div>
+        <div class="sr">
+          <div class="st"><canvas id="sL" width="248" height="248"></canvas><span id="lL">L: THR / YAW</span></div>
+          <div class="thr"><span>THR</span><i><b id="thb"></b></i><strong id="thv">0%</strong></div>
+          <div class="st"><canvas id="sR" width="248" height="248"></canvas><span id="lR">R: PITCH / ROLL</span></div>
+        </div>
+        <div class="rd" id="rd"></div>
+        <div class="lg"><span><i class="sq2"></i>현재</span><span><i class="ln2"></i>최근 궤적</span><span><i class="rg2"></i>출발점 → 방향</span><span><i class="dl2"></i>구간 전체</span></div>
+        <div class="note">SIMPLIFIED — 타이밍과 스로틀은 기체·레이트마다 다름</div>
+      </div>
+      <!-- 조종기로 따라 하기 -->
+      <style>
+      .rc{border:1px solid var(--ln);background:var(--p);padding:12px;margin-top:10px}
+      .rc .sh{display:flex;align-items:center;gap:8px;font:700 13px var(--mono);letter-spacing:.08em;color:var(--lm)}
+      .rc .sh .st2{margin-left:auto;font:700 11px var(--mono);color:var(--mu);letter-spacing:.04em;text-align:right}
+      .rc .st2.con{color:var(--lm)}
+      .rc p{margin:8px 0 0;font-size:13px;color:var(--mu);line-height:1.5}
+      .rc .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+      .rc button{height:44px;padding:0 14px;border:1px solid var(--ln);font:700 13px var(--mono);letter-spacing:.04em}
+      .rc button.go{background:var(--lm);color:#111;border-color:var(--lm)}
+      .rc button:disabled{opacity:.4;cursor:not-allowed}
+      .rc .tol{display:flex;gap:6px;align-items:center;margin-top:8px;font:700 12px var(--mono);color:var(--mu)}
+      .rc .tol button{height:34px;padding:0 10px;font-size:12px}
+      .rc .tol button.on{border-color:var(--lm);color:var(--lm)}
+      .rc .bests{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+      .rc .bests span{font:700 12px var(--mono);padding:4px 8px;border:1px solid var(--ln);color:var(--mu)}
+      .rc .bests span.p{border-color:var(--lm);color:var(--lm)}
+      #rcOv{position:absolute;inset:0;display:none;place-items:center;pointer-events:none;z-index:4}
+      #rcOv.on{display:grid}
+      #rcOv .cd{font:400 120px/1 var(--en);color:var(--lm);text-shadow:0 0 30px rgba(0,0,0,.8)}
+      #rcOv .live{position:absolute;top:10px;left:50%;transform:translateX(-50%);font:700 13px var(--mono);background:rgba(0,0,0,.75);color:var(--lm);padding:6px 12px;letter-spacing:.06em;white-space:nowrap}
+      #rcOv .res{pointer-events:auto;background:rgba(10,11,8,.94);border:2px solid var(--lm);padding:18px 20px;max-width:min(440px,92%);max-height:92%;overflow:auto}
+      #rcOv .res.bad{border-color:var(--rd)}
+      #rcOv .res h3{margin:0;font:400 54px/1 var(--en);color:var(--lm);letter-spacing:.04em}
+      #rcOv .res.bad h3{color:var(--rd)}
+      #rcOv .res .sc{font:700 14px var(--mono);color:var(--ink);margin-top:4px}
+      #rcOv .res ul{margin:10px 0 0;padding:0;list-style:none;font-size:13px;line-height:1.55;color:#d6d9cc}
+      #rcOv .res li{padding:3px 0;border-top:1px solid var(--ln)}
+      #rcOv .res .row{display:flex;gap:6px;margin-top:12px}
+      #rcOv .res button{height:44px;padding:0 14px;border:1px solid var(--ln);font:700 13px var(--mono)}
+      #rcOv .res button.go{background:var(--lm);color:#111;border-color:var(--lm)}
+      #rcOv .rdy{pointer-events:auto;background:rgba(10,11,8,.9);border:2px solid #5ad1ff;padding:14px 18px;max-width:min(420px,92%);text-align:center}
+      #rcOv .rdy .gk{font:700 12px var(--mono);color:var(--mu);letter-spacing:.06em}
+      #rcOv .rdy b{display:block;font:400 26px/1.15 var(--kr);color:var(--ink);margin:6px 0}
+      #rcOv .rdy p{margin:4px 0 0;font-size:14px;color:#5ad1ff}
+      #rcOv .rdy p.ok{color:var(--lm)}
+      #rcOv .rdy .bar2{height:6px;background:#2a2e22;margin-top:8px}#rcOv .rdy .bar2 i{display:block;height:100%;width:0;background:#5ad1ff}
+      #rcOv .rdy .row,#rcOv .res .row{display:flex;gap:6px;margin-top:12px;justify-content:center;flex-wrap:wrap}
+      #rcOv .rdy button{height:44px;padding:0 14px;border:1px solid var(--ln);font:700 13px var(--mono)}
+      #rcOv .rdy button.go{background:var(--lm);color:#111;border-color:var(--lm)}
+      #rcOv .gl{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px}
+      #rcOv .gl span{font:700 11px var(--mono);padding:3px 6px;border:1px solid var(--ln);color:var(--mu)}
+      #rcOv .gl span.d{border-color:var(--lm);color:var(--lm)}#rcOv .gl span.c{border-color:#5ad1ff;color:#5ad1ff}
+      #rcCal{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.7);display:none;place-items:center;padding:16px}
+      #rcCal.on{display:grid}
+      #rcCal .bx{background:var(--p);border:1px solid var(--lm);padding:20px;max-width:440px;width:100%}
+      #rcCal h3{margin:0 0 4px;font:400 28px/1.1 var(--kr)}
+      #rcCal .stp{font:700 12px var(--mono);color:var(--mu);letter-spacing:.06em}
+      #rcCal p{color:#d6d9cc;line-height:1.55;margin:10px 0}
+      #rcCal .ax{font:700 12px var(--mono);color:var(--lm);min-height:1.5em}
+      #rcCal .row{display:flex;gap:6px;justify-content:flex-end;margin-top:14px}
+      #rcCal button{height:44px;padding:0 16px;border:1px solid var(--ln);font:700 13px var(--mono)}
+      #rcCal button.go{background:var(--lm);color:#111;border-color:var(--lm)}
+      </style>
+      <div class="rc" id="rc">
+        <div class="sh">🎮 조종기로 따라 하기<span class="st2" id="rcSt">조종기 없음</span></div>
+        <p id="rcTip">조종기를 USB로 연결하고 아무 스틱이나 움직이세요. 3초 카운트다운 뒤 영상과 같은 타이밍으로 스틱을 움직이면, 내 입력(하늘색)과 정답(라임)을 비교해 PASS를 줍니다.</p>
+        <div class="tol"><span>판정</span><button data-tol="0" title="비슷하게만 돌면 통과 · 반응 여유 1초 · 필요한 회전의 35%면 만점 · 큰 입력 25%면 인정 · 추락 없음 · 높이 보조(기울기 보정·바닥 쿠션) · 통과 40점">쉬움</button><button data-tol="1" title="흐름 위주 · 반응 여유 0.8초 · 필요한 회전의 50%면 만점 · 큰 입력 35%면 인정 · 추락 없음 · 기울기 보정 · 통과 50점">보통</button><button data-tol="2" title="반응 여유 0.25초 · 필요한 회전의 85% · 큰 입력 70% · 보조 없음 · 바닥·장애물에 닿으면 추락 · 통과 80점">엄격</button></div>
+        <div class="row"><button class="go" id="rcGuideB" disabled>🪜 단계별 따라 하기</button><button id="rcGo" disabled>▶ 따라 하기 시작</button><button id="rcCalB" disabled>조종기 보정</button></div>
+        <div class="bests" id="rcBest"></div>
+      </div>
+<div id="rcCal" role="dialog" aria-modal="true" aria-labelledby="rcCalH"><div class="bx">
+  <div class="stp" id="rcCalN">1 / 5</div><h3 id="rcCalH">조종기 보정</h3>
+  <p id="rcCalP"></p><div class="ax" id="rcCalA"></div>
+  <div class="row"><button id="rcCalX">취소</button><button class="go" id="rcCalOk">다음</button></div>
+</div></div>
+      <style>
+      .tlb{position:sticky;bottom:0;z-index:5;background:rgba(10,11,8,.94);backdrop-filter:blur(6px);border-top:1px solid var(--ln);margin:12px -16px 0;padding:10px 16px max(10px,env(safe-area-inset-bottom))}
+      @media(min-width:960px){.tlb{position:static;margin:12px 0 0;border:1px solid var(--ln)}}
+      .trk{position:relative;height:30px;display:flex;align-items:center}
+      .trk input{width:100%;appearance:none;-webkit-appearance:none;background:transparent;height:30px;margin:0;position:relative;z-index:2}
+      .trk input::-webkit-slider-runnable-track{height:6px;background:linear-gradient(90deg,var(--lm) var(--f,0%),#2a2e22 var(--f,0%))}
+      .trk input::-moz-range-track{height:6px;background:linear-gradient(90deg,var(--lm) var(--f,0%),#2a2e22 var(--f,0%))}
+      .trk input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;background:#fff;border:3px solid var(--lm)}
+      .trk input::-moz-range-thumb{width:18px;height:18px;background:#fff;border:3px solid var(--lm);border-radius:0}
+      .trk.red input::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--rd) var(--f,0%),#2a2e22 var(--f,0%))}
+      .mk{position:absolute;inset:0;pointer-events:none}.mk i{position:absolute;top:6px;width:2px;height:18px;background:#5d6440}
+      .ctr{display:flex;align-items:center;gap:6px;margin-top:6px}
+      .ctr button{height:44px;min-width:44px;display:grid;place-items:center;border:1px solid var(--ln);font:700 13px var(--mono)}
+      .ctr .pl{background:var(--lm);color:#111;border-color:var(--lm);min-width:56px}
+      .ctr button.on{border-color:var(--lm);color:var(--lm)}
+      .ctr .tm{margin-left:auto;font:700 13px var(--mono);color:var(--mu);white-space:nowrap}
+      </style>
+      <div class="tlb">
+        <div class="trk" id="trk"><div class="mk" id="mk"></div><input id="rng" type="range" min="0" max="1000" value="0" aria-label="타임라인"></div>
+        <div class="ctr">
+          <button id="bPrev" aria-label="이전 단계"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+          <button id="bPlay" class="pl" aria-label="재생/일시정지"></button>
+          <button id="bNext" aria-label="다음 단계"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+          <button id="bSpd" aria-label="재생 속도">1x</button>
+          <button id="bLoop" class="on" aria-pressed="true">반복</button>
+          <span class="tm" id="tm">0.0 / 0.0s</span>
+        </div>
+      </div>
+      <style>
+      .pn{padding:16px 0 60px}
+      .pn h3{font:400 24px/1.2 var(--kr);margin:18px 0 8px}
+      .pn p{margin:0 0 10px;color:#d6d8cd}
+      .meta{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+      .meta span,.meta a{font:700 12px var(--mono);border:1px solid var(--ln);padding:5px 9px;color:#cfd2c4;text-decoration:none}
+      .meta a:hover{border-color:var(--lm)}
+      .sl{list-style:none;margin:0;padding:0;border-top:1px solid var(--ln)}
+      .sl li button{display:grid;grid-template-columns:52px 1fr;gap:10px;width:100%;text-align:left;padding:12px 0;border-bottom:1px solid var(--ln)}
+      .sl .n{font:400 34px/1 var(--en);color:var(--lm)}.sl b{display:block;font:400 19px var(--kr)}.sl small{color:var(--mu);font-size:14px}
+      .warn{border:1px solid #3a2a24;background:#17110e;margin-top:6px}
+      .warn .wh{background:var(--rd);color:#111;font:400 28px/1 var(--en);letter-spacing:.04em;padding:8px 14px 5px}
+      .warn .wb{padding:14px}.warn .wb p{margin:0 0 8px}.warn .fx{color:var(--lm);font-weight:700}.warn .sm{color:var(--mu);font-size:14px}
+      .ms{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+      .ck{list-style:none;padding:0;margin:0}
+      .ck label{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--ln);cursor:pointer}
+      .ck input{width:22px;height:22px;accent-color:var(--lm);flex:none;margin-top:1px}
+      .mbtn{width:100%;height:52px;margin-top:16px;background:var(--lm);color:#111;font:400 24px var(--en);letter-spacing:.06em}
+      .mbtn.done{background:transparent;color:var(--lm);border:2px solid var(--lm)}
+      .rt{counter-reset:r;list-style:none;padding:0;margin:0}
+      .rt li{counter-increment:r;padding:8px 0 8px 40px;position:relative;color:#d6d8cd}
+      .rt li::before{content:counter(r);position:absolute;left:0;top:4px;font:400 26px/1 var(--en);color:var(--lm)}
+      </style>
+      <div class="pn" id="pn"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ===== FPV TRICK ENGINE (kinematic trajectory + acro stick derivation) =====
+const FPS=60,DT=1/FPS,G=9.8,D2R=Math.PI/180;
+const V3=THREE.Vector3,QT=THREE.Quaternion;
+const UP=new V3(0,1,0);
+const vv=a=>new V3(a[0],a[1],a[2]);
+const sm=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)};
+const clp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function trap(u,r=.18){u=clp(u,0,1);const m=1/(1-r);if(u<r)return m*u*u/(2*r);if(u>1-r)return 1-m*(1-u)*(1-u)/(2*r);return m*(u-r/2)}
+function qUp(up,fwd){const y=up.clone().normalize();let z=fwd.clone().addScaledVector(y,-fwd.dot(y));if(z.lengthSq()<1e-6){z=new V3(0,0,1).addScaledVector(y,-y.z);if(z.lengthSq()<1e-6)z=new V3(1,0,0).addScaledVector(y,-y.x)}z.normalize();const x=new V3().crossVectors(y,z);return new QT().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z))}
+const AX={pitch:new V3(1,0,0),roll:new V3(0,0,1),yaw:new V3(0,1,0)},SG={pitch:1,roll:1,yaw:-1};
+const rq=(ax,deg)=>new QT().setFromAxisAngle(AX[ax],deg*D2R*SG[ax]);
+const lft=H=>new V3().crossVectors(UP,H).normalize();
+function cq(H,s,bank,acc){const up=UP.clone().addScaledVector(H,.055*s+.04*acc).addScaledVector(lft(H),bank);return qUp(up,H)}
+function dirv(n,H){return n==='up'?UP.clone():n==='down'?UP.clone().negate():n==='left'?lft(H):n==='right'?lft(H).negate():n==='back'?H.clone().negate():H.clone()}
+
+class Tr{
+  constructor(st){this.P=vv(st.p);const h=(st.h||0)*D2R;this.H=new V3(Math.sin(h),0,Math.cos(h));this.v=this.H.clone().multiplyScalar(st.s||0);this.q=cq(this.H,st.s||0,0,0);this.ex=new QT();this.S=[{p:this.P.clone(),q:this.q.clone(),s:1}];this.stp=1;this.la=null}
+  s(n){this.stp=n;return this}
+  run(dur,fn){const n=Math.max(1,Math.round(dur*FPS));for(let i=1;i<=n;i++){fn(i/n,i*DT);this.S.push({p:this.P.clone(),q:this.q.clone(),s:this.stp})}return this}
+  hz(){return this.v.x*this.H.x+this.v.z*this.H.z}
+  setH(d){const h=new V3(d.x,0,d.z);if(h.length()>.3)this.H.copy(h.normalize())}
+  fly(dur,o={}){const s0=this.hz(),s1=o.spd??s0,vy0=this.v.y,vy1=o.climb??0,k=o.k||2,H0=this.H.clone(),q0=this.q.clone(),bl=o.blend??.25,tr=-(o.turn||0)*D2R,sp=-(o.spin||0)*D2R;
+    const ex=(o.rot||[]).reduce((a,r)=>a.multiply(rq(r.ax,r.deg)),new QT());let pv=s0;
+    this.run(dur,(u,el)=>{const s=s0+(s1-s0)*sm(u),vy=vy0+(vy1-vy0)*sm(u*k);this.H.copy(H0).applyAxisAngle(UP,tr*u);this.v.copy(this.H).multiplyScalar(s);this.v.y=vy;this.P.addScaledVector(this.v,DT);
+      const acc=(s-pv)/DT;pv=s;let q=cq(this.H,s,s*(tr/dur)/G,acc);if(sp)q.premultiply(new QT().setFromAxisAngle(UP,sp*sm(u)));q.multiply(ex);if(el<bl)q=q0.clone().slerp(q,sm(el/bl));this.q.copy(q)});
+    this.ex=new QT();return this}
+  bal(dur,rots=[],o={}){const q0=this.q.clone();if(o.vz!=null)this.v.y=o.vz;
+    this.run(dur,u=>{this.v.y-=G*DT;this.v.x*=1-.08*DT;this.v.z*=1-.08*DT;this.P.addScaledVector(this.v,DT);const q=q0.clone();for(const r of rots){const a=r.a??0,b=r.b??1;q.multiply(rq(r.ax,r.deg*trap((u-a)/(b-a))))}this.q.copy(q)});
+    this.ex=new QT();return this}
+  arc(o){let C,N,T,th0,R,cy0;const sp=o.spd??Math.max(this.v.length(),3);
+    if(o.cont&&this.la){({C,N,T,R,cy:cy0}=this.la);th0=this.la.th}else{T=this.v.length()>.5?this.v.clone().normalize():this.H.clone();N=dirv(o.n,this.H);N.addScaledVector(T,-N.dot(T)).normalize();R=o.R;C=this.P.clone().addScaledVector(N,R);th0=0;cy0=0;if(o.rot)this.ex=o.rot.reduce((a,r)=>a.multiply(rq(r.ax,r.deg)),new QT());else this.ex=new QT()}
+    const rad=o.deg*D2R,dur=o.dur??R*rad/sp,vel=R*rad/dur,cl=o.climb||0,q0=this.q.clone(),bl=o.blend??(o.cont?0:.2),ex0=this.ex.clone();
+    const fe=o.ease==='in'?u=>u*u:o.ease==='out'?u=>1-(1-u)*(1-u):u=>u;let exc=ex0;
+    this.run(dur,(u,el)=>{const th=th0+rad*u,rel=N.clone().multiplyScalar(-Math.cos(th)).addScaledVector(T,Math.sin(th));
+      this.P.copy(C).addScaledVector(rel,R).addScaledVector(UP,cy0+cl*u);
+      const tan=T.clone().multiplyScalar(Math.cos(th)).addScaledVector(N,Math.sin(th));
+      const up=rel.clone().multiplyScalar(-vel*vel/R).addScaledVector(UP,G);
+      const f=o.face==='back'?tan.clone().negate():o.face==='center'?rel.clone().negate().setY(0):tan.clone();
+      let q=qUp(up,f);exc=ex0.clone();for(const r of o.spin||[])exc.multiply(rq(r.ax,r.deg*fe(u)));q.multiply(exc);
+      if(el<bl)q=q0.clone().slerp(q,sm(el/bl));this.q.copy(q);this.v.copy(tan).multiplyScalar(vel);this.v.y+=cl/dur});
+    this.ex=exc;this.la={C,N,T,R,th:th0+rad,cy:cy0+cl};this.setH(this.v);return this}
+  cork(o){const H=this.H.clone(),Rt=lft(H).negate(),upb=new V3(0,1,0).applyQuaternion(this.q),th0=Math.atan2(upb.dot(Rt),upb.dot(UP));
+    const du=th=>UP.clone().multiplyScalar(Math.cos(th)).addScaledVector(Rt,Math.sin(th));const ax0=this.P.clone().addScaledVector(du(th0),o.R),sp=o.spd??this.hz(),rad=(o.deg||360)*D2R*(o.dir||1),q0=this.q.clone();
+    const fe=o.ease==='in'?u=>u*u:o.ease==='out'?u=>1-(1-u)*(1-u):o.ease==='lin'?u=>u:u=>trap(u,.25);
+    this.run(o.dur,(u,el)=>{const up=du(th0+rad*fe(u));this.P.copy(ax0).addScaledVector(H,sp*el).addScaledVector(up,-o.R);let q=qUp(up,H);if(el<.12)q=q0.clone().slerp(q,sm(el/.12));this.q.copy(q)});
+    this.v.copy(H).multiplyScalar(sp);this.ex=new QT();return this}
+}
+
+// acro mode: sticks == body rates, throttle == thrust along body-up
+const MAXR=12;
+function deriveSticks(S){const n=S.length,raw=[];
+  for(let i=0;i<n;i++){const ia=Math.max(0,i-1),ib=Math.min(n-1,i+1),dt=(ib-ia)*DT||DT;
+    const dq=S[ia].q.clone().invert().multiply(S[ib].q);if(dq.w<0){dq.x*=-1;dq.y*=-1;dq.z*=-1;dq.w*=-1}
+    const ang=2*Math.acos(clp(dq.w,-1,1)),s=Math.sqrt(Math.max(1e-12,1-dq.w*dq.w));const w=ang<1e-6?new V3():new V3(dq.x/s,dq.y/s,dq.z/s).multiplyScalar(ang/dt);
+    const p0=S[ia].p,p1=S[i].p,p2=S[ib].p;let thr=.26;
+    if(ia<i&&ib>i){const v1=p1.clone().sub(p0).divideScalar(DT),v2=p2.clone().sub(p1).divideScalar(DT);const a=v2.sub(v1).divideScalar(DT);a.y+=G;const upb=new V3(0,1,0).applyQuaternion(S[i].q);thr=a.dot(upb)/38}
+    raw.push([thr,-w.y,w.x,w.z])}
+  const W=5;for(let i=0;i<n;i++){const st=[0,0,0,0];let c=0;for(let j=Math.max(0,i-W);j<=Math.min(n-1,i+W);j++){for(let k=0;k<4;k++)st[k]+=raw[j][k];c++}
+    S[i].st=st.map((x,k)=>{x/=c;if(k===0)return clp(x,.04,1);const m=Math.abs(x)/MAXR;return clp(Math.sign(x)*Math.pow(m,.62),-1,1)})}
+  return S}
+
+function makeMiss(S,m,c){const n=S.length,out=[];let crash=-1;const h0=S[Math.min(n-1,5)].p.clone().sub(S[0].p).setY(0).normalize();const side=lft(h0.lengthSq()?h0:new V3(0,0,1));
+  for(let i=0;i<n;i++){const u=i/(n-1),w=Math.max(0,(u-m.from)/(1-m.from)),p=S[i].p.clone();
+    if(m.k==='crash')p.y-=m.amt*Math.pow(w,1.6);
+    else if(m.k==='thrown'){const r=p.clone().sub(c).setY(0);if(r.lengthSq()<1e-4)r.copy(side);r.normalize();p.addScaledVector(r,m.amt*Math.pow(w,1.5));p.y+=m.amt*.7*w*w}
+    else{p.addScaledVector(side,m.amt*Math.pow(w,1.4));p.y-=.3*m.amt*w}
+    const q=S[i].q.clone().multiply(rq('roll',Math.sin(i*.22)*w*22));
+    if(p.y<.15&&w>0){p.y=.12;crash=out.length;out.push({p,q,s:S[i].s});const q2=q.clone();for(let j=1;j<=45;j++){q2.multiply(rq('pitch',j<15?14:0));out.push({p:p.clone(),q:q2.clone(),s:S[i].s})}break}
+    out.push({p,q,s:S[i].s})}
+  return{S:deriveSticks(out),crash}}
+
+// ===== TRICK LIBRARY =====  (steps: .s(n) markers in b() match steps[n-1])
+const LV={1:'입문',2:'중급',3:'고급'};
+const TR=[
+{id:'orbit',ko:'오빗',en:'Orbit',lv:1,prop:{t:'pole'},st:{p:[-6,3,-6],h:0,s:5},
+ b:t=>t.s(1).fly(1.2,{spd:5}).s(2).arc({R:6,n:'left',deg:90,face:'center',blend:.6}).s(3).arc({cont:1,deg:270,face:'center'}).s(4).fly(1.4,{spd:5,blend:.6}),
+ sum:'대상물을 화면 중앙에 고정한 채 원을 그리며 도는 기본기. 트리피 스핀·헬릭스 같은 근접 기술의 기초입니다.',
+ sumEn:'Circle an object while keeping it locked in the center of your frame.',
+ steps:[
+  {t:'진입 라인 잡기',e:'SET THE LINE',tag:'APPROACH',d:'대상 옆을 지나가도록 일정한 속도·고도로 직진합니다. 돌 반경을 미리 정해 두세요.',en:'Fly a steady line past the object. Pick your radius first.'},
+  {t:'롤 + 요 동시 입력',e:'ROLL + YAW IN',tag:'ROLL IN · YAW IN',d:'옆으로 롤을 주면서 요로 기수를 대상 쪽으로 돌려 정면에 고정합니다. 피치는 살짝 앞으로.',en:'Roll sideways and yaw toward the object to lock it in frame.'},
+  {t:'반경·고도 유지',e:'HOLD THE CIRCLE',tag:'KEEP IT CENTERED',d:'대상이 중앙에서 벗어나면 요로, 반경이 커지면 피치로 당겨 보정합니다. 스로틀은 일정하게.',en:'Correct with yaw to stay centered, and pitch to hold the radius.'},
+  {t:'빠져나오기',e:'EXIT',tag:'EXIT CLEAN',d:'요를 풀고 진행 방향으로 기수를 돌려 직진으로 빠집니다.',en:'Release yaw, point the nose forward and fly out.'}],
+ miss:[{k:'thrown',from:.35,amt:4,t:'반경이 점점 커짐',d:'요만 돌리고 롤·피치가 부족하면 원심력에 밀려 바깥으로 튕겨 나갑니다.',f:'대상을 화면 중앙 한 점에 고정하고, 멀어지면 피치를 더 넣어 안쪽으로 당기세요.',en:'Not enough roll and pitch: the radius grows and you drift out.',tags:['DRIFTING OUT']},
+       {k:'crash',from:.3,amt:5,t:'돌면서 고도가 빠짐',d:'기체가 기울면 수직 양력이 줄어 고도가 서서히 떨어집니다.',f:'기운 만큼 스로틀을 조금 더 주고, 지평선을 화면의 같은 높이에 두세요.',en:'Banking costs lift. Add a little throttle to hold altitude.',tags:['LOSING ALTITUDE','CRASH INTO THE GROUND']}],
+ drill:['나무 한 그루를 정해 반경 5m로 시계·반시계 각 5바퀴','속도를 높여도 같은 반경 유지','고도를 바꿔 가며(2m → 5m) 오빗','FPV 시점에서 대상이 중앙을 벗어나지 않게 3바퀴'],pre:[]},
+
+{id:'flip',ko:'플립',en:'Front Flip',lv:1,prop:{t:'pole',pos:[3,0,1]},st:{p:[0,3,-10],h:0,s:4},
+ b:t=>t.s(1).fly(1.2,{spd:4}).s(2).fly(.35,{climb:6,k:3}).s(3).bal(.6,[{ax:'pitch',deg:360,a:.05,b:.9}]).s(4).fly(1.4,{spd:4,blend:.3}),
+ sum:'피치 축으로 앞으로 한 바퀴 도는 가장 기본적인 아크로 동작. 펀치 → 스로틀 컷 → 회전 → 캐치의 리듬을 익힙니다.',
+ sumEn:'A full forward rotation on the pitch axis. Learn the rhythm: punch, cut, rotate, catch.',
+ steps:[
+  {t:'안정된 직진',e:'STEADY',tag:'LEVEL FLIGHT',d:'고도 3m 이상, 느린 속도로 수평 직진합니다.',en:'Fly level and slow, at least three meters high.'},
+  {t:'스로틀 펀치',e:'PUNCH UP',tag:'THROTTLE UP',d:'스로틀을 짧게 올려 위로 튀어 오를 여유 고도를 만듭니다.',en:'Punch the throttle to gain height before the flip.'},
+  {t:'스로틀 컷 + 피치 풀',e:'CUT & PITCH',tag:'PITCH FORWARD · FULL',d:'스로틀을 거의 내리고 피치를 끝까지 밀어 한 바퀴. 기체는 관성으로 떠 있습니다.',en:'Cut throttle and push full pitch forward. Momentum carries you.'},
+  {t:'캐치',e:'CATCH',tag:'CATCH IT',d:'수평이 보이는 순간 스틱을 놓고 스로틀로 받쳐 고도를 잡습니다.',en:'As the horizon returns, center the stick and catch with throttle.'}],
+ miss:[{k:'crash',from:.45,amt:8,t:'캐치가 늦음',d:'회전 후 스로틀을 늦게 주면 떨어지던 속도 그대로 바닥에 닿습니다.',f:'회전이 3/4 지났을 때 스로틀을 미리 올리기 시작하세요.',en:'Late catch: you keep falling. Start the throttle at three quarters.',tags:['LATE CATCH','CRASH INTO THE GROUND']},
+       {k:'drift',from:.5,amt:3,t:'오버 로테이션',d:'스틱을 너무 오래 잡아 360°를 넘기면 기체가 기울어진 채 엉뚱한 방향으로 날아갑니다.',f:'한 바퀴를 박자로 세고, 수평이 보이면 바로 스틱을 중앙으로.',en:'Holding the stick too long overshoots the rotation.',tags:['OVER-ROTATION']}],
+ drill:['시뮬에서 높은 고도(10m)에서 플립 20회','고도 손실 1m 이내로 줄이기','연속 플립 2회','실기는 5m 이상 넓은 공터에서'],pre:['orbit']},
+
+{id:'roll',ko:'롤',en:'Roll',lv:1,prop:{t:'pole',pos:[3,0,1]},st:{p:[0,3,-10],h:0,s:4},
+ b:t=>t.s(1).fly(1.2,{spd:4}).s(2).fly(.35,{climb:6,k:3}).s(3).bal(.6,[{ax:'roll',deg:360,a:.05,b:.9}]).s(4).fly(1.4,{spd:4,blend:.3}),
+ sum:'롤 축으로 옆으로 한 바퀴. 플립과 같은 리듬이지만 시야가 옆으로 돌아 방향 감각을 잃기 쉽습니다.',
+ sumEn:'A full sideways rotation on the roll axis. Same rhythm as a flip.',
+ steps:[
+  {t:'안정된 직진',e:'STEADY',tag:'LEVEL FLIGHT',d:'수평 직진으로 기체를 안정시킵니다.',en:'Settle into level forward flight.'},
+  {t:'스로틀 펀치',e:'PUNCH UP',tag:'THROTTLE UP',d:'짧게 펀치해 높이를 확보합니다.',en:'A short punch to gain height.'},
+  {t:'스로틀 컷 + 롤 풀',e:'CUT & ROLL',tag:'ROLL · FULL',d:'스로틀을 내리고 롤을 끝까지 넣어 한 바퀴 돕니다.',en:'Cut throttle and give full roll for one rotation.'},
+  {t:'캐치',e:'CATCH',tag:'CATCH IT',d:'수평이 돌아오면 롤을 놓고 스로틀로 받칩니다.',en:'Center roll and catch with throttle.'}],
+ miss:[{k:'crash',from:.45,amt:8,t:'스로틀 컷이 너무 김',d:'회전 중 스로틀을 너무 오래 0으로 두면 낙하 속도가 커집니다.',f:'회전 시간만큼만 컷하고 바로 받쳐 주세요.',en:'Cutting throttle too long builds up falling speed.',tags:['TOO LONG AT ZERO','CRASH INTO THE GROUND']},
+       {k:'drift',from:.5,amt:3,t:'롤 방향으로 흘러감',d:'회전 중 스로틀을 넣으면 기울어진 쪽으로 기체가 밀려 납니다.',f:'회전 중에는 스로틀을 빼고, 수평에서만 넣으세요.',en:'Throttle during the roll pushes you sideways.',tags:['SIDE DRIFT']}],
+ drill:['좌·우 롤 각 10회','롤 직후 같은 라인으로 직진 유지','롤 + 플립 연속','고도 손실 1m 이내'],pre:['flip']},
+
+{id:'backflip',ko:'백플립',en:'Back Flip',lv:1,prop:{t:'pole',pos:[3,0,1]},st:{p:[0,3,-9],h:0,s:3},
+ b:t=>t.s(1).fly(1.2,{spd:3}).s(2).fly(.35,{climb:6,k:3}).s(3).bal(.6,[{ax:'pitch',deg:-360,a:.05,b:.9}]).s(4).fly(1.4,{spd:3,blend:.3}),
+ sum:'피치를 당겨 뒤로 한 바퀴. 앞 플립보다 시야가 하늘→뒤→땅 순으로 보여 타이밍 잡기가 다릅니다.',
+ sumEn:'Pull pitch back for a full backward rotation. The view goes sky, behind, ground.',
+ steps:[
+  {t:'느린 직진',e:'SLOW IN',tag:'SLOW',d:'속도를 줄여 진입합니다. 빠르면 뒤로 돌 때 고도를 많이 잃습니다.',en:'Come in slow. Speed makes you lose height on the way around.'},
+  {t:'스로틀 펀치',e:'PUNCH UP',tag:'THROTTLE UP',d:'짧게 펀치합니다.',en:'Short punch up.'},
+  {t:'피치 백 풀',e:'PULL BACK',tag:'PITCH BACK · FULL',d:'스로틀을 내리고 피치를 끝까지 당겨 뒤로 한 바퀴.',en:'Cut throttle and pull full pitch back.'},
+  {t:'캐치',e:'CATCH',tag:'CATCH IT',d:'땅이 아래로 내려가는 게 보이면 스틱을 놓고 받칩니다.',en:'When the ground settles under you, center and catch.'}],
+ miss:[{k:'crash',from:.4,amt:8,t:'진입 속도가 빠름',d:'빠르게 들어가면 뒤로 도는 동안 앞으로 계속 밀리며 떨어집니다.',f:'거의 호버에 가깝게 감속한 뒤 시도하세요.',en:'Too much speed in: you sink while rotating.',tags:['TOO FAST','CRASH INTO THE GROUND']}],
+ drill:['호버에서 백플립 10회','진입 속도 단계적으로 올리기','플립 → 백플립 연속'],pre:['flip']},
+
+{id:'yawspin',ko:'요 스핀',en:'Yaw Spin',lv:1,prop:{t:'pole',pos:[3,0,1]},st:{p:[0,3,-10],h:0,s:4},
+ b:t=>t.s(1).fly(1.2,{spd:4}).s(2).fly(1.6,{spin:360}).s(3).fly(1.2,{spd:4}),
+ sum:'진행 방향은 유지한 채 기수만 360° 돌립니다. 스틱 하나(요)지만 회전 중 진행 방향을 잃지 않는 게 핵심입니다.',
+ sumEn:'Spin the nose 360 degrees while still travelling forward.',
+ steps:[
+  {t:'안정된 직진',e:'STEADY',tag:'LEVEL',d:'느린 속도로 수평 직진합니다.',en:'Fly slow and level.'},
+  {t:'요 풀 + 스로틀 보정',e:'FULL YAW',tag:'YAW · FULL',d:'요를 끝까지 밀어 한 바퀴. 회전 중 고도가 빠지면 스로틀로 받칩니다.',en:'Full yaw for one turn. Hold altitude with throttle.'},
+  {t:'정면 복귀',e:'FACE FORWARD',tag:'RE-CENTER',d:'진행 방향이 정면에 오면 요를 놓습니다.',en:'Release yaw when your heading lines up again.'}],
+ miss:[{k:'drift',from:.3,amt:3.5,t:'회전 중 방향을 잃음',d:'회전하는 동안 피치가 섞이면 기체가 엉뚱한 방향으로 미끄러집니다.',f:'요 스틱만 움직이고, 오른손은 중앙에 고정하세요.',en:'Mixing pitch into the spin slides you off line.',tags:['LOST HEADING']}],
+ drill:['호버에서 좌·우 요 스핀 각 5회','직진하며 요 스핀','2바퀴 연속'],pre:[]},
+
+{id:'dive',ko:'빌딩 다이브',en:'Building Dive',lv:1,prop:{t:'building'},st:{p:[0,12,-4],h:0,s:4},
+ b:t=>t.s(1).fly(1.5,{spd:4}).s(2).bal(.6,[{ax:'pitch',deg:100,a:0,b:.8}]).s(3).bal(.6).s(4).arc({R:3.5,n:'fwd',deg:80,blend:.15}).fly(1.4,{spd:9,blend:.2}),
+ sum:'옥상 끝에서 기수를 떨어뜨려 벽을 따라 수직 낙하한 뒤 바닥 근처에서 끌어올립니다. 풀아웃 타이밍이 생명입니다.',
+ sumEn:'Tip over the roof edge, dive along the wall, and pull out near the ground.',
+ steps:[
+  {t:'옥상 위 접근',e:'ROOF RUN',tag:'APPROACH EDGE',d:'옥상보다 조금 높게 천천히 가장자리로 접근합니다.',en:'Cruise slowly toward the roof edge.'},
+  {t:'노즈 다운',e:'TIP OVER',tag:'PITCH FORWARD',d:'가장자리를 넘자마자 스로틀을 빼고 피치를 밀어 기수를 아래로.',en:'Past the edge, cut throttle and push the nose down.'},
+  {t:'자유 낙하',e:'FREE FALL',tag:'DIVE',d:'스로틀 0 근처로 벽을 따라 떨어집니다. 속도가 빠르게 붙습니다.',en:'Fall along the wall with almost no throttle.'},
+  {t:'풀아웃',e:'PULL OUT',tag:'THROTTLE + PITCH BACK',d:'바닥 1/3 지점에서 스로틀을 크게 넣고 피치를 당겨 수평으로 빠집니다.',en:'At one third height, add throttle and pull back to level out.'}],
+ miss:[{k:'crash',from:.55,amt:5,t:'풀아웃이 늦음',d:'낙하 속도는 생각보다 빨리 붙어서, 늦게 당기면 원 반경이 바닥을 뚫습니다.',f:'건물 높이의 1/3에서 당기기 시작하고, 다이브가 깊을수록 더 일찍.',en:'Late pull-out: the dive speed takes you into the ground.',tags:['LATE PULL-OUT','CRASH INTO THE GROUND']},
+       {k:'thrown',from:.25,amt:3,t:'벽에서 멀어짐',d:'노즈 다운 때 스로틀이 남아 있으면 벽에서 밀려 나가 화면이 밋밋해집니다.',f:'가장자리를 넘을 때 스로틀을 완전히 빼세요.',en:'Leftover throttle pushes you away from the wall.',tags:['PUSHED AWAY']}],
+ drill:['시뮬에서 낮은 건물(10m) 다이브 10회','풀아웃 높이 점점 낮추기','다이브 중 롤 180 섞기 (인버티드 다이브)'],pre:['flip']},
+
+{id:'splits',ko:'스플릿 S',en:'Split-S',lv:2,prop:{t:'tree',pos:[3,0,-4]},st:{p:[0,10,-14],h:0,s:8},
+ b:t=>t.s(1).fly(1.0).s(2).bal(.35,[{ax:'roll',deg:180}]).s(3).arc({R:3.5,n:'down',deg:180,blend:.1}).s(4).fly(1.4,{spd:8,blend:.3}),
+ sum:'하프 롤로 뒤집은 뒤 피치를 당겨 아래로 반 바퀴 — 고도를 쓰며 진행 방향을 180° 뒤집는 기본 전환 기술.',
+ sumEn:'Half roll inverted, then pull through a half loop down to reverse direction.',
+ steps:[
+  {t:'고도 확보 직진',e:'ALTITUDE',tag:'HIGH ENTRY',d:'떨어질 높이(반경×2 이상)를 확보하고 직진합니다.',en:'Enter with at least two loop radii of altitude.'},
+  {t:'하프 롤',e:'HALF ROLL',tag:'ROLL 180',d:'스로틀을 빼고 롤 180°로 뒤집습니다.',en:'Cut throttle and roll one hundred eighty degrees.'},
+  {t:'피치 백 반 루프',e:'PULL THROUGH',tag:'PITCH BACK + THROTTLE',d:'뒤집힌 상태에서 피치를 당기며 스로틀을 넣어 아래로 반원을 그립니다.',en:'Inverted, pull back with throttle through the half loop.'},
+  {t:'반대 방향 회복',e:'RECOVER',tag:'LEVEL OUT',d:'수평이 보이면 피치를 놓고 반대 방향으로 직진합니다.',en:'Level out and fly the opposite way.'}],
+ miss:[{k:'crash',from:.4,amt:4,t:'반 루프 중 스로틀 부족',d:'당기는 동안 스로틀이 부족하면 반원이 커져 바닥에 닿습니다.',f:'뒤집힌 직후부터 스로틀을 넣어 반경을 작게 유지하세요.',en:'Too little throttle in the pull makes the loop too big.',tags:['LOOP TOO BIG','CRASH INTO THE GROUND']},
+       {k:'drift',from:.35,amt:3,t:'롤이 180°가 안 됨',d:'덜 뒤집힌 채 당기면 대각선으로 빠지며 방향이 틀어집니다.',f:'완전히 뒤집혔는지(지평선 수평) 확인 후 당기세요.',en:'An incomplete roll sends you out on a diagonal.',tags:['UNDER-ROTATED']}],
+ drill:['15m 고도에서 스플릿 S 10회','고도 손실 줄이기 (반경 작게)','나무 위로 진입해 나무 옆으로 빠지기'],pre:['roll']},
+
+{id:'powerloop',ko:'파워 루프',en:'Power Loop',lv:2,prop:{t:'gate'},st:{p:[0,1.4,-9],h:0,s:8},
+ b:t=>t.s(1).fly(1.125,{spd:8}).s(2).arc({R:3.2,n:'up',deg:90}).s(3).arc({cont:1,deg:180}).s(4).arc({cont:1,deg:90}).fly(1.2,{spd:8}),
+ sum:'게이트를 통과한 뒤 수직으로 올라가 뒤집힌 채 넘어와 같은 게이트를 다시 통과하는 세로 원. 스로틀 관리가 전부입니다.',
+ sumEn:'Go through the gate, loop up and over it, and dive back through.',
+ steps:[
+  {t:'게이트 통과',e:'THROUGH',tag:'GATE',d:'게이트를 충분한 속도로 통과합니다.',en:'Hit the gate with good speed.'},
+  {t:'풀업',e:'PULL UP',tag:'PITCH BACK + THROTTLE',d:'통과 직후 피치를 당기고 스로틀을 넣어 수직으로 올라갑니다.',en:'Right after the gate, pull back and add throttle to go vertical.'},
+  {t:'인버티드로 넘기기',e:'OVER THE TOP',tag:'FLOAT OVER',d:'꼭대기에서는 스로틀을 살짝 줄여 뒤집힌 채 게이트 위를 넘어옵니다.',en:'Ease off at the top and float over inverted.'},
+  {t:'다이브 → 재통과',e:'DIVE BACK',tag:'THROTTLE CATCH',d:'게이트를 보며 내려오고, 바닥 전에 스로틀을 넣어 다시 통과합니다.',en:'Dive with the gate in view, then catch and fly back through.'}],
+ miss:[{k:'thrown',from:.4,amt:4,t:'꼭대기에서 튕겨 나감',d:'정점에서 스로틀을 계속 주면 원이 커져 게이트를 놓칩니다.',f:'정점 직전 스로틀을 줄이고 게이트를 시야에 둡니다.',en:'Full throttle over the top throws you out of the loop.',tags:['THROWN OUT AT THE TOP']},
+       {k:'crash',from:.6,amt:4,t:'다이브 후 캐치 실패',d:'내려오는 속도가 커서 스로틀을 늦게 주면 게이트 앞 바닥에 닿습니다.',f:'게이트 높이에 오기 전에 스로틀을 미리 올립니다.',en:'A late catch on the way down puts you into the ground.',tags:['LATE CATCH','CRASH INTO THE GROUND']}],
+ drill:['게이트 없이 빈 공중에서 루프 10회','게이트 1개 루프 10회','루프 반경 줄이기','나무·골대로 응용'],pre:['flip','splits']},
+
+{id:'barrel',ko:'배럴 롤',en:'Barrel Roll',lv:2,prop:{t:'pole',pos:[3,0,-2]},st:{p:[0,4,-12],h:0,s:7},
+ b:t=>t.s(1).fly(1.0).s(2).cork({R:1.6,deg:120,dur:.6,ease:'in'}).s(3).cork({R:1.6,deg:240,dur:1.0,ease:'out'}).s(4).fly(1.2,{spd:7,blend:.25}),
+ sum:'직진하면서 기체가 가상의 통 표면을 따라 나선을 그리며 한 바퀴 굴러갑니다. 롤과 피치를 섞어 원을 그리는 감각.',
+ sumEn:'Roll around an imaginary barrel while flying forward.',
+ steps:[
+  {t:'직진',e:'CRUISE',tag:'LINE UP',d:'일정 속도로 직진합니다.',en:'Cruise at a steady speed.'},
+  {t:'롤 시작 + 스로틀 유지',e:'ROLL IN',tag:'ROLL + PITCH',d:'롤을 넣으면서 피치를 살짝 섞어 나선 궤적을 만듭니다.',en:'Start rolling and blend in a little pitch.'},
+  {t:'한 바퀴 완성',e:'COMPLETE',tag:'KEEP ROLLING',d:'뒤집힌 구간에서 스로틀을 줄였다가, 다시 바로 설 때 넣습니다.',en:'Ease throttle inverted, add it back as you come upright.'},
+  {t:'라인 복귀',e:'BACK ON LINE',tag:'LEVEL',d:'처음 진행 라인으로 돌아와 직진합니다.',en:'Return to your original line.'}],
+ miss:[{k:'crash',from:.4,amt:4,t:'뒤집힌 구간에서 처짐',d:'뒤집힌 동안 스로틀이 아래로 밀어내 나선이 무너집니다.',f:'뒤집힌 구간은 짧게, 스로틀은 바로 섰을 때만.',en:'Throttle while inverted pushes you down.',tags:['SAGGING']}],
+ drill:['좌·우 배럴 롤 각 10회','반경 일정하게 유지','배럴 롤 2회 연속'],pre:['roll']},
+
+{id:'invyaw',ko:'인버티드 요 스핀',en:'Inverted Yaw Spin',lv:2,prop:{t:'tree',pos:[0,0,2]},st:{p:[0,5,-10],h:0,s:4},
+ b:t=>t.s(1).fly(1.0).s(2).fly(.45,{climb:8,k:3}).s(3).bal(.3,[{ax:'roll',deg:180}]).s(4).bal(1.3,[{ax:'yaw',deg:360,a:0,b:.7},{ax:'roll',deg:180,a:.75,b:1}]).fly(1.3,{blend:.3}),
+ sum:'펀치로 띄운 뒤 뒤집힌 채로 요를 한 바퀴 — 뒤집힌 하늘을 배경으로 대상이 빙글 도는 장면이 나옵니다.',
+ sumEn:'Pop up, flip inverted, and yaw spin while hanging upside down.',
+ steps:[
+  {t:'접근',e:'APPROACH',tag:'LEVEL',d:'대상 쪽으로 천천히 접근합니다.',en:'Approach slowly.'},
+  {t:'펀치',e:'POP',tag:'THROTTLE UP',d:'펀치해서 체공 시간을 만듭니다.',en:'Punch for hang time.'},
+  {t:'하프 롤 인버티드',e:'INVERT',tag:'ROLL 180',d:'롤 180°로 뒤집습니다.',en:'Roll one eighty to inverted.'},
+  {t:'요 360 → 복귀',e:'SPIN & RECOVER',tag:'YAW · FULL',d:'뒤집힌 채 요 한 바퀴, 다시 롤 180으로 바로 세우고 받칩니다.',en:'Full yaw spin inverted, roll back upright and catch.'}],
+ miss:[{k:'crash',from:.45,amt:9,t:'체공 시간 부족',d:'펀치가 약하면 요가 끝나기 전에 떨어집니다.',f:'펀치를 길게, 요는 빠르게(풀스틱).',en:'Not enough pop: you fall before the spin ends.',tags:['NO HANG TIME','CRASH INTO THE GROUND']}],
+ drill:['높은 고도에서 인버티드 호버 감각 익히기','인버티드 요 180 → 360','대상 위에서 실행'],pre:['roll','yawspin']},
+
+{id:'knife',ko:'나이프 엣지',en:'Knife Edge',lv:2,prop:{t:'gap'},st:{p:[0,4.5,-14],h:0,s:8},
+ b:t=>t.s(1).fly(1.0).s(2).bal(.25,[{ax:'roll',deg:90}]).s(3).fly(1.2,{spd:8,climb:-.6,rot:[{ax:'roll',deg:90}],blend:.15}).s(4).bal(.25,[{ax:'roll',deg:-90}]).fly(1.0,{spd:8,blend:.3}),
+ sum:'기체를 90° 세운 채 좁은 틈을 칼날처럼 통과합니다. 세운 동안은 양력이 없어 떨어지므로 짧고 빠르게.',
+ sumEn:'Roll ninety degrees and slice through a narrow gap on edge.',
+ steps:[
+  {t:'틈 정렬',e:'LINE UP',tag:'AIM THE GAP',d:'틈 중앙을 향해 빠르게 직진합니다.',en:'Line up fast on the center of the gap.'},
+  {t:'롤 90',e:'ROLL 90',tag:'ROLL 90',d:'틈 직전 롤로 기체를 세웁니다.',en:'Just before the gap, roll ninety degrees.'},
+  {t:'나이프 유지',e:'HOLD THE EDGE',tag:'KNIFE EDGE',d:'세운 동안 떨어지는 걸 감안해 조금 높게 진입하고, 요로 방향을 잡습니다.',en:'You sink on edge, so enter a little high and steer with yaw.'},
+  {t:'롤 복귀',e:'ROLL BACK',tag:'LEVEL + CATCH',d:'통과 즉시 롤을 되돌리고 스로틀로 받칩니다.',en:'Roll back level and catch.'}],
+ miss:[{k:'crash',from:.45,amt:4,t:'너무 오래 세움',d:'세운 동안은 스로틀이 옆으로만 작용해 계속 떨어집니다.',f:'통과 직전·직후만 세우고 바로 복귀하세요.',en:'Holding the edge too long just drops you.',tags:['SINKING ON EDGE']},
+       {k:'drift',from:.35,amt:2.5,t:'틈 옆으로 빗나감',d:'롤을 넣을 때 피치가 섞이면 옆으로 흐릅니다.',f:'롤만 깔끔하게, 진입 라인을 먼저 완벽히.',en:'Sloppy roll input slides you off the gap.',tags:['MISSED GAP']}],
+ drill:['넓은 기둥 사이로 나이프 엣지','틈 폭 줄여 가기','좌·우 모두'],pre:['roll']},
+
+{id:'matty',ko:'매티 플립',en:'Matty Flip',lv:2,prop:{t:'wall'},st:{p:[0,2.5,-12],h:0,s:8},
+ b:t=>t.s(1).fly(.8).s(2).arc({R:2.5,n:'up',deg:90}).s(3).bal(.3,[{ax:'pitch',deg:-180}]).arc({R:3.1,n:'fwd',deg:180,face:'back',spd:8,blend:.15}).s(4).arc({R:2.5,n:'fwd',deg:90,blend:.35}).fly(1.2,{spd:8}),
+ sum:'장애물을 향해 가다 뒤로 넘기며 뒤집힌 채 장애물 위를 거꾸로 넘어갑니다. 넘어가는 동안 카메라가 지나온 쪽을 바라봅니다.',
+ sumEn:'Flip back and travel over the obstacle upside down, looking back where you came from.',
+ steps:[
+  {t:'장애물 접근',e:'APPROACH',tag:'FULL SPEED',d:'장애물을 향해 빠르게 접근합니다.',en:'Charge the obstacle with speed.'},
+  {t:'풀업',e:'PULL UP',tag:'PITCH BACK',d:'장애물 앞에서 피치를 당겨 수직으로 올라갑니다.',en:'Pull up to vertical in front of it.'},
+  {t:'백플립으로 넘기기',e:'FLIP OVER',tag:'FLIP BACK + THROTTLE',d:'계속 뒤로 넘기며 스로틀을 넣어 뒤집힌 채 장애물 위를 넘어갑니다.',en:'Keep flipping back and power over the top inverted.'},
+  {t:'반대편 회복',e:'RECOVER',tag:'CATCH',d:'반대편에서 다시 뒤집어 수평으로 빠집니다.',en:'Flip back upright on the far side and fly out.'}],
+ miss:[{k:'thrown',from:.4,amt:4,t:'너무 높이 튕김',d:'넘기는 중 스로틀이 많으면 위로 날아가 장애물이 화면에서 사라집니다.',f:'정점에서 스로틀을 줄이고 장애물 모서리를 계속 보세요.',en:'Too much throttle over the top flies you away.',tags:['THROWN OUT AT THE TOP']},
+       {k:'crash',from:.55,amt:8,t:'반대편 캐치 실패',d:'넘어온 뒤 회복이 늦으면 장애물 뒤 바닥에 떨어집니다.',f:'장애물을 넘는 순간 바로 회복 플립을 시작하세요.',en:'Slow recovery on the far side drops you into the ground.',tags:['LATE RECOVERY','CRASH INTO THE GROUND']}],
+ drill:['빈 공중에서 백플립 + 스로틀','낮은 담장 넘기기','높은 장애물로 확장'],pre:['backflip','powerloop']},
+
+{id:'cork',ko:'코크스크류',en:'Corkscrew',lv:2,prop:{t:'pole',pos:[3,0,0]},st:{p:[0,3.5,-12],h:0,s:7},
+ b:t=>t.s(1).fly(1.0).s(2).cork({R:.5,deg:360,dur:.9,ease:'in'}).s(3).cork({R:.5,deg:360,dur:.9,ease:'out'}).s(4).fly(1.2,{spd:7,blend:.25}),
+ sum:'직진하면서 롤을 연속으로 감아 드릴처럼 나아갑니다. 롤 리듬에 맞춘 스로틀 펄스가 핵심.',
+ sumEn:'Continuous rolls while flying straight, like a drill.',
+ steps:[
+  {t:'직진',e:'CRUISE',tag:'LINE UP',d:'일정 속도로 직진합니다.',en:'Hold a steady line.'},
+  {t:'첫 번째 롤',e:'FIRST ROLL',tag:'ROLL · FULL',d:'롤을 풀로 넣고, 바로 설 때마다 스로틀을 짧게 줍니다.',en:'Full roll. Pulse throttle each time you are upright.'},
+  {t:'두 번째 롤',e:'SECOND ROLL',tag:'KEEP THE RHYTHM',d:'같은 리듬으로 한 번 더 감습니다.',en:'Same rhythm, one more time.'},
+  {t:'복귀',e:'EXIT',tag:'LEVEL',d:'롤을 놓고 라인을 유지합니다.',en:'Release roll and keep the line.'}],
+ miss:[{k:'crash',from:.35,amt:4,t:'롤 중 고도 손실',d:'롤만 감고 스로틀 펄스를 안 주면 계속 내려갑니다.',f:'바로 선 순간마다 스로틀을 톡톡.',en:'No throttle pulses: every roll costs altitude.',tags:['LOSING ALTITUDE']}],
+ drill:['롤 2회 연속','롤 3회 연속','기둥 옆을 지나며 코크스크류'],pre:['roll','barrel']},
+
+{id:'trippy',ko:'트리피 스핀',en:'Trippy Spin',lv:3,prop:{t:'pole'},st:{p:[-4,3,-5],h:0,s:4},
+ b:t=>t.s(1).fly(1.25,{spd:4}).arc({R:4,n:'left',deg:90,face:'center',blend:.5}).s(2).arc({cont:1,deg:180,face:'center',spin:[{ax:'roll',deg:-180}],ease:'in'}).s(3).arc({cont:1,deg:180,face:'center',spin:[{ax:'roll',deg:-180}],ease:'out'}).s(4).arc({cont:1,deg:60,face:'center'}).fly(1.2,{spd:4,blend:.5}),
+ sum:'대상을 중심에 고정하고 오빗하면서 반대 방향 롤로 기체를 계속 뒤집습니다. 화면에서는 대상만 멈춰 있고 세상이 빙글 돕니다.',
+ sumEn:'Orbit an object while rolling the other way. The object stays still and the world spins.',
+ steps:[
+  {t:'오빗 진입',e:'ORBIT IN',tag:'LOCK THE POLE',d:'대상을 화면 중앙에 고정한 채 오빗을 시작합니다.',en:'Start an orbit with the pole locked in frame.'},
+  {t:'롤 반대로',e:'ROLL OPPOSITE',tag:'ROLL THE OTHER WAY',d:'오빗 방향과 반대로 롤을 밀어 기체를 뒤집습니다.',en:'Push roll the other way. The drone flips.'},
+  {t:'기준점 유지',e:'KEEP REFERENCE',tag:'SAME SPOT',d:'뒤집히는 동안에도 대상을 화면의 같은 자리에 둡니다. 바로 설 때 스로틀.',en:'Keep the pole in the same spot. Throttle when upright.'},
+  {t:'빠져나오기',e:'EXIT',tag:'EXIT CLEAN',d:'수평으로 돌아오면 롤을 놓고 오빗에서 빠집니다.',en:'Level out, release roll, and exit the orbit.'}],
+ miss:[{k:'thrown',from:.4,amt:4,t:'꼭대기에서 튕겨 나감',d:'뒤집힌 순간 스로틀이 남아 있으면 위·바깥으로 날아갑니다.',f:'고정점을 하나 정해 화면의 같은 자리에 두세요.',en:'Lose your reference and you get thrown out the top.',tags:['THROWN OUT AT THE TOP']},
+       {k:'crash',from:.35,amt:5,t:'바닥으로 처박힘',d:'바로 섰을 때 스로틀을 못 주면 회전마다 고도를 잃습니다.',f:'바로 선 순간에만 스로틀, 기준점은 같은 자리에.',en:'Pick a fixed point and keep it in the same spot.',tags:['CRASH INTO THE GROUND']}],
+ drill:['오빗 10바퀴 (기준점 고정)','오빗 중 롤 180만','오빗 + 롤 360','전봇대·나무로 실기'],pre:['orbit','roll','barrel']},
+
+{id:'juicy',ko:'쥬시 플릭',en:'Juicy Flick',lv:3,prop:{t:'tree',pos:[0,0,0]},st:{p:[0,3,-12],h:0,s:7},
+ b:t=>t.s(1).fly(1.0).s(2).fly(.4,{climb:9,k:3}).s(3).bal(.7,[{ax:'pitch',deg:-180,a:0,b:.8},{ax:'yaw',deg:180,a:.1,b:.9}]).s(4).bal(.3,[{ax:'roll',deg:180}]).fly(1.3,{blend:.3}),
+ sum:'펀치 후 피치 백과 요 180을 동시에 넣어 시야가 하늘 → 뒤 → 앞으로 튕기듯 돌아간 뒤 롤로 바로 섭니다.',
+ sumEn:'Pitch back and yaw one eighty together, so the view flicks across the sky.',
+ steps:[
+  {t:'대상 접근',e:'APPROACH',tag:'LINE UP',d:'대상을 향해 직진합니다.',en:'Fly toward the subject.'},
+  {t:'펀치',e:'POP',tag:'THROTTLE UP',d:'세게 펀치해 높이와 시간을 법니다.',en:'Punch hard for height and time.'},
+  {t:'피치 백 + 요 180',e:'FLICK',tag:'PITCH BACK + YAW',d:'스로틀을 빼고 피치 백과 요를 동시에 풀로. 시야가 크게 휘돕니다.',en:'Cut throttle. Full pitch back and full yaw together.'},
+  {t:'롤 180 → 캐치',e:'ROLL OUT',tag:'ROLL 180 · CATCH',d:'뒤집힌 채 끝나므로 롤 180으로 바로 세우고 받칩니다.',en:'You end inverted. Roll one eighty and catch.'}],
+ miss:[{k:'drift',from:.4,amt:4,t:'요·피치 타이밍 엇갈림',d:'두 스틱이 따로 들어가면 회전축이 꼬여 방향을 잃습니다.',f:'두 스틱을 같은 박자에 동시에 넣는 연습부터.',en:'Pitch and yaw out of sync tangle the rotation.',tags:['TANGLED AXES']},
+       {k:'crash',from:.5,amt:13,t:'롤 아웃이 늦음',d:'뒤집힌 상태가 길어지면 떨어집니다.',f:'플릭이 끝나는 순간 바로 롤.',en:'Rolling out late means falling.',tags:['CRASH INTO THE GROUND']}],
+ drill:['높은 고도에서 피치 백 + 요 동시 입력','롤 아웃까지 한 동작으로','나무 옆에서 실행'],pre:['backflip','invyaw']},
+
+{id:'rubik',ko:'루빅스 큐브',en:"Rubik's Cube",lv:3,prop:{t:'pole',pos:[2.5,0,0]},st:{p:[0,3,-10],h:0,s:3},
+ b:t=>t.s(1).fly(1.0).s(2).fly(.4,{climb:7,k:3}).s(3).bal(1.4,[{ax:'roll',deg:90,a:0,b:.16},{ax:'pitch',deg:90,a:.17,b:.33},{ax:'roll',deg:90,a:.34,b:.5},{ax:'pitch',deg:90,a:.51,b:.67},{ax:'roll',deg:90,a:.68,b:.84},{ax:'pitch',deg:90,a:.85,b:1}]).s(4).fly(1.4,{blend:.45}),
+ sum:'공중에서 롤 90°·피치 90°를 번갈아 끊어 넣어 큐브를 돌리듯 짤깍짤깍 회전합니다. 정확한 90° 스냅이 핵심.',
+ sumEn:'Snap alternating ninety degree rolls and pitches in the air, like turning a cube.',
+ steps:[
+  {t:'호버 근접',e:'SET UP',tag:'SLOW',d:'거의 호버 속도로 대상 근처에 섭니다.',en:'Slow down near the object.'},
+  {t:'펀치',e:'POP',tag:'THROTTLE UP',d:'펀치로 체공 시간을 만듭니다.',en:'Pop up for hang time.'},
+  {t:'90° 스냅 연속',e:'SNAP SNAP SNAP',tag:'ROLL 90 · PITCH 90',d:'롤 90 → 피치 90을 번갈아 끊어 넣습니다. 스틱은 매번 중앙으로 돌아옵니다.',en:'Alternate ninety degree roll and pitch snaps. Return to center each time.'},
+  {t:'복구',e:'RECOVER',tag:'FIND THE HORIZON',d:'지평선을 찾아 바로 세우고 받칩니다.',en:'Find the horizon, level out and catch.'}],
+ miss:[{k:'drift',from:.4,amt:4,t:'스냅 각도가 들쭉날쭉',d:'90°가 아닌 각도로 끊으면 마지막에 기체 자세를 잃습니다.',f:'레이트를 알고, 스냅 하나를 박자 하나로.',en:'Uneven snaps leave you lost at the end.',tags:['UNEVEN SNAPS']},
+       {k:'crash',from:.5,amt:5,t:'체공 시간 부족',d:'스냅이 끝나기 전에 바닥이 옵니다.',f:'더 높이 펀치하거나 스냅 수를 줄이세요.',en:'Not enough height for all the snaps.',tags:['CRASH INTO THE GROUND']}],
+ drill:['롤 90 스냅만 10회','롤 90 + 피치 90 한 세트','세트 2회 → 3회'],pre:['flip','roll']},
+
+{id:'helix',ko:'헬릭스',en:'Helix',lv:3,prop:{t:'tree',h:9},st:{p:[-4,13,-5],h:0,s:4},
+ b:t=>t.s(1).fly(1.25,{spd:4}).s(2).bal(.3,[{ax:'roll',deg:180}]).s(3).arc({R:4,n:'left',deg:540,face:'center',climb:-8,spd:7,rot:[{ax:'roll',deg:180}],blend:.35}).s(4).bal(.3,[{ax:'roll',deg:-180}]).fly(1.3,{spd:5,blend:.3}),
+ sum:'뒤집힌 채 대상(나무·건물)을 중심으로 나선을 그리며 내려옵니다. 오빗 + 인버티드 + 고도 관리의 종합 기술.',
+ sumEn:'Spiral down around a tree while upside down.',
+ steps:[
+  {t:'꼭대기 접근',e:'TOP ENTRY',tag:'ABOVE THE TREE',d:'대상보다 높게 옆으로 접근합니다.',en:'Approach high, beside the tree.'},
+  {t:'인버티드',e:'INVERT',tag:'ROLL 180',d:'롤 180으로 뒤집습니다.',en:'Roll inverted.'},
+  {t:'나선 하강',e:'SPIRAL DOWN',tag:'YAW + ROLL · LOCK TARGET',d:'뒤집힌 채 요와 롤로 대상을 중앙에 두고 돌며 천천히 내려갑니다.',en:'Inverted, yaw and roll around the tree as you sink.'},
+  {t:'복귀',e:'ROLL OUT',tag:'ROLL 180 · CATCH',d:'바닥 전에 롤로 바로 서서 빠집니다.',en:'Roll upright before the ground and fly out.'}],
+ miss:[{k:'crash',from:.4,amt:6,t:'하강 속도 통제 실패',d:'뒤집힌 채로는 스로틀이 아래로 밀어 하강이 급해집니다.',f:'스로틀은 짧게만, 하강은 중력에 맡기세요.',en:'Throttle while inverted speeds up your descent.',tags:['FALLING TOO FAST','CRASH INTO THE GROUND']},
+       {k:'thrown',from:.35,amt:4,t:'나선이 벌어짐',d:'요가 부족하면 대상에서 멀어집니다.',f:'대상을 화면 중앙에 고정 — 오빗과 같은 원리.',en:'Too little yaw and the spiral opens up.',tags:['DRIFTING OUT']}],
+ drill:['인버티드 호버','인버티드 오빗 반 바퀴','헬릭스 1바퀴 → 1.5바퀴'],pre:['orbit','invyaw']}
+];
+
+// ===== STEP DETAIL (step mode narration: ed = English voice/subtitle, kd = Korean panel/voice) =====
+const DETAIL={
+orbit:[
+ {ed:"Fly a straight, steady line at about three meters, passing beside the pole. Decide your radius now. Five to six meters is a good start, and keep your speed constant.",kd:"고도 3m 정도로 대상 옆을 지나가는 직선 라인을 잡습니다. 반경은 지금 정하세요. 처음엔 5~6m가 적당하고, 속도는 일정하게 유지합니다."},
+ {ed:"On the right stick, roll gently away from the pole while your left stick yaws the nose toward it. Add a touch of forward pitch, so the pole slides into the center of your frame.",kd:"오른쪽 스틱으로 바깥쪽 롤을 살짝 주면서, 왼쪽 스틱 요로 기수를 대상 쪽으로 돌립니다. 피치를 조금 밀어 대상이 화면 중앙에 들어오게 합니다."},
+ {ed:"Now hold it. If the pole drifts sideways in your view, correct with yaw. If it gets smaller, you are drifting out, so add pitch toward it. Keep throttle steady, just a little higher than hover.",kd:"이제 유지 구간입니다. 대상이 화면에서 옆으로 흐르면 요로 보정하고, 작아지면 바깥으로 밀리는 것이니 피치로 당깁니다. 스로틀은 호버보다 살짝 높게 일정하게."},
+ {ed:"To exit, release the yaw and let the nose swing back to your direction of travel. Center the roll and fly away in a straight line.",kd:"빠질 때는 요를 풀어 기수를 진행 방향으로 돌리고, 롤을 중앙에 놓은 뒤 직선으로 빠져나갑니다."}],
+flip:[
+ {ed:"Start in level flight, slow and at least three meters high. More height gives you more room to make mistakes, so go higher while learning.",kd:"고도 3m 이상에서 느리게 수평 비행으로 시작합니다. 연습 중에는 고도가 높을수록 실수할 여유가 생깁니다."},
+ {ed:"Punch the throttle for a split second. The drone jumps up and gains upward speed. That upward speed is what keeps you in the air during the flip.",kd:"스로틀을 순간적으로 올려 기체를 튀어 오르게 합니다. 이때 얻은 상승 속도가 플립 동안 기체를 공중에 붙잡아 줍니다."},
+ {ed:"Drop the throttle almost to zero, then push the right stick fully forward. Hold it until the drone comes all the way around. With normal rates this takes about half a second.",kd:"스로틀을 거의 0까지 내리고 오른쪽 스틱을 앞으로 끝까지 밉니다. 한 바퀴 돌 때까지 유지하세요. 일반적인 레이트에서 약 0.5초입니다."},
+ {ed:"When the horizon comes back level, let the right stick snap to center and bring the throttle up to catch the fall. Start the throttle a little early, at about three quarters of the rotation.",kd:"지평선이 수평으로 돌아오면 오른쪽 스틱을 중앙에 놓고 스로틀로 낙하를 받칩니다. 회전 3/4 지점에서 조금 일찍 스로틀을 넣기 시작하세요."}],
+roll:[
+ {ed:"Fly level and slow. Pick a point on the horizon ahead of you, because you will use it to know when the roll is complete.",kd:"느리게 수평 비행합니다. 앞쪽 지평선에 기준점을 하나 정하세요. 롤이 끝났는지 판단하는 데 씁니다."},
+ {ed:"A short throttle punch gives you upward speed. Keep it brief, just enough to pop the drone up.",kd:"짧게 펀치해서 상승 속도를 만듭니다. 기체가 톡 튀어 오를 정도면 충분합니다."},
+ {ed:"Cut throttle, then push the right stick fully to the side. The world spins around your nose. Keep the stick there until your reference point comes back upright.",kd:"스로틀을 빼고 오른쪽 스틱을 옆으로 끝까지 밉니다. 화면이 기수를 축으로 돌아갑니다. 기준점이 다시 바로 설 때까지 유지하세요."},
+ {ed:"Center the stick the moment the horizon is level, and catch with throttle. Check that you are still flying on the same line.",kd:"지평선이 수평이 되는 순간 스틱을 중앙에 놓고 스로틀로 받칩니다. 원래 라인을 유지하는지 확인하세요."}],
+backflip:[
+ {ed:"Slow right down, almost to a hover. Forward speed works against you in a backflip, because you keep moving forward while the nose goes up and over.",kd:"거의 호버에 가깝게 감속합니다. 백플립에서 앞으로 가는 속도는 방해가 됩니다. 기수가 넘어가는 동안 계속 앞으로 밀리기 때문입니다."},
+ {ed:"Punch the throttle briefly to gain upward speed.",kd:"스로틀을 짧게 올려 상승 속도를 만듭니다."},
+ {ed:"Cut the throttle and pull the right stick fully back. You will see sky, then what is behind you, then the ground. Keep pulling until the ground drops back under you.",kd:"스로틀을 빼고 오른쪽 스틱을 끝까지 당깁니다. 하늘, 뒤쪽, 땅 순서로 보입니다. 땅이 다시 아래로 내려올 때까지 계속 당깁니다."},
+ {ed:"Release the stick to center and catch with throttle. The backflip view is confusing at first, so count the rhythm out loud: pull, two, catch.",kd:"스틱을 중앙에 놓고 스로틀로 받칩니다. 처음엔 시야가 헷갈리니 '당기고, 둘, 캐치' 박자를 소리 내어 세 보세요."}],
+yawspin:[
+ {ed:"Fly slowly and level. Remember your direction of travel, because the camera will point everywhere except there during the spin.",kd:"느리게 수평 비행합니다. 진행 방향을 기억하세요. 회전하는 동안 카메라는 그 방향이 아닌 곳을 보게 됩니다."},
+ {ed:"Push the left stick fully to one side for yaw. Do not touch the right stick. The drone keeps sliding forward while the nose turns. If it sinks, add a little throttle.",kd:"왼쪽 스틱을 옆으로 끝까지 밀어 요를 줍니다. 오른쪽 스틱은 건드리지 마세요. 기수가 도는 동안 기체는 계속 앞으로 미끄러집니다. 가라앉으면 스로틀을 살짝 넣으세요."},
+ {ed:"As your original heading comes back into view, release the yaw. Then keep flying forward on the same line.",kd:"원래 진행 방향이 다시 보이면 요를 놓고 같은 라인으로 계속 직진합니다."}],
+dive:[
+ {ed:"Hover just above the roof and creep toward the edge slowly. You want almost no forward speed when you tip over, so you stay close to the wall.",kd:"옥상 바로 위에서 천천히 가장자리로 다가갑니다. 넘어갈 때 앞으로 가는 속도가 거의 없어야 벽에 붙어서 떨어집니다."},
+ {ed:"As soon as you pass the edge, cut the throttle completely and push the right stick forward. The nose rotates down until you are looking straight down the wall.",kd:"가장자리를 넘자마자 스로틀을 완전히 빼고 오른쪽 스틱을 앞으로 밉니다. 기수가 아래로 돌아 벽을 따라 바닥을 보게 됩니다."},
+ {ed:"Fall with the throttle at zero. Speed builds very fast. Watch the ground grow in your view and get ready, because the pull out comes sooner than you think.",kd:"스로틀 0으로 낙하합니다. 속도가 매우 빠르게 붙습니다. 바닥이 커지는 걸 보며 준비하세요. 풀아웃 시점은 생각보다 빨리 옵니다."},
+ {ed:"At about one third of the building height, go to full throttle and pull the right stick back. The drone carves a curve and levels out. The deeper the dive, the earlier you pull.",kd:"건물 높이의 약 1/3 지점에서 스로틀을 끝까지 올리고 오른쪽 스틱을 당깁니다. 기체가 곡선을 그리며 수평이 됩니다. 다이브가 깊을수록 더 일찍 당기세요."}],
+splits:[
+ {ed:"Enter high, with at least two loop widths of space below you. A split S trades altitude for a turn, so you need height to spend.",kd:"아래로 루프 두 개 이상의 여유 높이를 확보하고 진입합니다. 스플릿 S는 고도를 써서 방향을 바꾸는 기술이라 쓸 높이가 필요합니다."},
+ {ed:"Cut the throttle and roll exactly one hundred eighty degrees with the right stick. Stop when the horizon is level again, now upside down.",kd:"스로틀을 빼고 오른쪽 스틱으로 정확히 180° 롤합니다. 뒤집힌 상태에서 지평선이 다시 수평이 되면 멈춥니다."},
+ {ed:"Now pull the right stick back and add throttle. Because you are inverted, pulling back takes you down and around. Keep the throttle in to keep the loop tight.",kd:"이제 오른쪽 스틱을 당기면서 스로틀을 넣습니다. 뒤집혀 있으니 당기면 아래로 돌아 내려갑니다. 스로틀을 유지해야 반원이 작아집니다."},
+ {ed:"When the horizon comes back level, center the pitch. You are now flying the opposite way, lower than where you started.",kd:"지평선이 수평으로 돌아오면 피치를 중앙에 놓습니다. 처음보다 낮은 고도에서 반대 방향으로 날고 있습니다."}],
+powerloop:[
+ {ed:"Hit the gate fast and low. You need speed to carry you up and over, so commit to the line before the gate.",kd:"게이트를 빠르고 낮게 통과합니다. 위로 넘어갈 속도가 필요하니 게이트 전부터 라인을 확실히 잡으세요."},
+ {ed:"Right after the gate, pull the right stick back and push the throttle up. The drone rises vertically. Look up and find the top of the gate in your view.",kd:"게이트 직후 오른쪽 스틱을 당기고 스로틀을 올립니다. 기체가 수직으로 올라갑니다. 위를 보며 게이트 윗부분을 화면에서 찾으세요."},
+ {ed:"At the top, ease the throttle back. You float over upside down and the gate appears below you. Keep a light pull so you curve back toward it.",kd:"정점에서 스로틀을 줄입니다. 뒤집힌 채 넘어가면 게이트가 아래에 보입니다. 피치를 살짝 유지해 게이트 쪽으로 휘어 들어갑니다."},
+ {ed:"Dive with the gate centered. Before you reach gate height, bring the throttle up to stop the fall, then fly back through.",kd:"게이트를 화면 중앙에 두고 내려옵니다. 게이트 높이에 닿기 전에 스로틀을 올려 낙하를 멈추고 다시 통과합니다."}],
+barrel:[
+ {ed:"Cruise at a steady speed with a clear line ahead. The barrel roll will move you around this line and bring you back onto it.",kd:"일정 속도로 직진합니다. 배럴 롤은 이 라인을 중심으로 돌았다가 다시 라인으로 돌아오는 기술입니다."},
+ {ed:"Start rolling with the right stick, and blend in a little back pitch at the same time. The pitch is what makes the drone travel around the barrel instead of spinning in place.",kd:"오른쪽 스틱으로 롤을 시작하면서 피치를 살짝 당겨 섞습니다. 피치가 있어야 제자리 회전이 아니라 통을 따라 도는 궤적이 됩니다."},
+ {ed:"Keep rolling. Ease off the throttle while you are upside down, and add it back as you come upright. Smooth and continuous, like drawing a circle with the stick.",kd:"계속 롤합니다. 뒤집힌 구간에서 스로틀을 줄였다가 바로 설 때 다시 넣습니다. 스틱으로 원을 그리듯 부드럽게 이어 가세요."},
+ {ed:"Finish level on your original line, center the stick, and keep flying straight.",kd:"원래 라인에서 수평으로 끝내고 스틱을 중앙에 놓은 뒤 계속 직진합니다."}],
+invyaw:[
+ {ed:"Approach slowly. You want to be almost hovering when you start, so the drone stays near the subject.",kd:"천천히 접근합니다. 시작할 때 거의 호버 상태여야 대상 근처에 머뭅니다."},
+ {ed:"Punch the throttle hard. This trick needs hang time, so a stronger pop gives you more time upside down.",kd:"스로틀을 세게 펀치합니다. 체공 시간이 필요한 기술이라 세게 튀어 오를수록 뒤집힌 시간이 길어집니다."},
+ {ed:"Cut the throttle and roll one hundred eighty degrees. You are now hanging upside down at the top of the jump.",kd:"스로틀을 빼고 180° 롤합니다. 점프 정점에서 뒤집힌 채 떠 있습니다."},
+ {ed:"Push the left stick fully for yaw and spin one full turn. Then roll back upright with the right stick and catch with throttle before you lose too much height.",kd:"왼쪽 스틱을 끝까지 밀어 요로 한 바퀴 돕니다. 그다음 오른쪽 스틱으로 롤해 바로 서고, 고도를 너무 잃기 전에 스로틀로 받칩니다."}],
+knife:[
+ {ed:"Line up on the exact center of the gap, fast and a little higher than the gap's middle. You will sink while on edge, so start high.",kd:"틈의 정중앙에 빠르게 정렬하되, 틈 가운데보다 조금 높게 갑니다. 세운 동안 가라앉으니 높게 시작하세요."},
+ {ed:"Just before the gap, roll exactly ninety degrees with the right stick. Make it a quick, clean roll with no pitch mixed in.",kd:"틈 직전 오른쪽 스틱으로 정확히 90° 롤합니다. 피치가 섞이지 않게 빠르고 깔끔하게."},
+ {ed:"On edge, your throttle pushes sideways, so the drone falls. Steer with yaw, which now moves you up and down. Keep this part as short as possible.",kd:"세운 상태에서는 스로틀이 옆으로 작용해 기체가 떨어집니다. 이때는 요가 위아래 방향 조종이 됩니다. 이 구간은 최대한 짧게."},
+ {ed:"Once through, roll back level and immediately add throttle to stop the sink.",kd:"통과하면 롤을 되돌려 수평으로 만들고 바로 스로틀을 넣어 가라앉는 걸 멈춥니다."}],
+matty:[
+ {ed:"Charge the obstacle with good speed. That speed is what carries you over the top.",kd:"충분한 속도로 장애물을 향해 갑니다. 이 속도가 장애물을 넘어가게 해 줍니다."},
+ {ed:"In front of the obstacle, pull the right stick back and add throttle, so you climb straight up the face.",kd:"장애물 앞에서 오른쪽 스틱을 당기고 스로틀을 넣어 벽면을 따라 수직으로 올라갑니다."},
+ {ed:"Keep pulling back past vertical. The drone flips over backwards and you power over the top upside down, looking back where you came from. Ease the throttle at the top.",kd:"수직을 지나서도 계속 당깁니다. 기체가 뒤로 넘어가며 뒤집힌 채 장애물 위를 넘고, 카메라는 지나온 쪽을 봅니다. 정점에서는 스로틀을 줄이세요."},
+ {ed:"On the far side, flip back upright, catch with throttle, and fly away.",kd:"반대편에서 다시 바로 서도록 넘기고 스로틀로 받친 뒤 빠져나갑니다."}],
+cork:[
+ {ed:"Hold a steady line at constant speed. The corkscrew drills forward along this line.",kd:"일정 속도로 라인을 유지합니다. 코크스크류는 이 라인을 따라 드릴처럼 나아갑니다."},
+ {ed:"Push the right stick fully sideways and keep it there. Each time the drone comes upright, give a quick tap of throttle to hold altitude.",kd:"오른쪽 스틱을 옆으로 끝까지 밀어 유지합니다. 기체가 바로 설 때마다 스로틀을 톡 줘서 고도를 지킵니다."},
+ {ed:"Keep the same rhythm for the next roll. Roll, tap, roll, tap. The throttle taps are what stop you sinking.",kd:"다음 롤도 같은 리듬으로. 롤, 톡, 롤, 톡. 스로틀 펄스가 고도 손실을 막아 줍니다."},
+ {ed:"Release the stick when you are upright, and continue straight on the same line.",kd:"바로 선 순간 스틱을 놓고 같은 라인으로 계속 직진합니다."}],
+trippy:[
+ {ed:"Start an orbit around the pole. Use yaw to lock the pole in the center of your frame, and keep the radius tight, about four meters.",kd:"전봇대를 중심으로 오빗을 시작합니다. 요로 전봇대를 화면 중앙에 고정하고, 반경은 4m 정도로 작게 유지합니다."},
+ {ed:"Now push the right stick the opposite way to your orbit. The drone starts to flip over while it keeps circling. Keep the yaw going so the pole stays in view.",kd:"이제 오른쪽 스틱을 오빗 방향과 반대로 밉니다. 기체가 원을 그리면서 뒤집히기 시작합니다. 요는 계속 유지해 전봇대를 화면에 둡니다."},
+ {ed:"This is the hard part. Pick one fixed point on the pole and keep it in the same spot on your screen. Only add throttle when you are upright, never when inverted.",kd:"가장 어려운 구간입니다. 전봇대의 한 점을 정해 화면의 같은 자리에 둡니다. 스로틀은 바로 섰을 때만, 뒤집혔을 때는 절대 넣지 마세요."},
+ {ed:"When you come back level, release the roll, let the orbit open up, and fly away from the pole.",kd:"수평으로 돌아오면 롤을 놓고 오빗을 풀어 전봇대에서 빠져나갑니다."}],
+juicy:[
+ {ed:"Fly straight toward the subject at a medium speed.",kd:"중간 속도로 대상을 향해 직진합니다."},
+ {ed:"Punch hard. You need both height and time, because the flick uses two sticks at once.",kd:"세게 펀치합니다. 두 스틱을 동시에 쓰는 기술이라 높이와 시간이 모두 필요합니다."},
+ {ed:"Cut throttle, then pull the right stick fully back and push the left stick fully for yaw, both at the same moment. The view whips across the sky and around.",kd:"스로틀을 빼고, 오른쪽 스틱을 끝까지 당기는 동시에 왼쪽 스틱으로 요를 끝까지 줍니다. 시야가 하늘을 가로질러 휙 돌아갑니다."},
+ {ed:"You finish upside down. Roll one hundred eighty degrees to come upright, then catch with throttle.",kd:"끝나면 뒤집혀 있습니다. 180° 롤로 바로 세우고 스로틀로 받칩니다."}],
+rubik:[
+ {ed:"Slow down almost to a hover near the object. This trick happens in one place.",kd:"대상 근처에서 거의 호버까지 감속합니다. 이 기술은 제자리에서 이뤄집니다."},
+ {ed:"Punch up hard for hang time. Each snap takes time, so more height means more snaps.",kd:"세게 펀치해 체공 시간을 만듭니다. 스냅 하나하나에 시간이 걸리니 높을수록 많이 넣을 수 있습니다."},
+ {ed:"With throttle cut, snap the right stick sideways for a quarter roll, back to center, then forward for a quarter pitch, back to center. Repeat. Each snap is exactly ninety degrees.",kd:"스로틀을 뺀 채 오른쪽 스틱을 옆으로 톡 쳐서 롤 90°, 중앙, 앞으로 톡 쳐서 피치 90°, 중앙. 반복합니다. 스냅마다 정확히 90°."},
+ {ed:"After the last snap, find the horizon, level out, and catch with throttle.",kd:"마지막 스냅 후 지평선을 찾아 수평으로 맞추고 스로틀로 받칩니다."}],
+helix:[
+ {ed:"Approach high, beside the top of the tree. You will spiral all the way down, so start well above it.",kd:"나무 꼭대기 옆으로 높게 접근합니다. 끝까지 나선으로 내려가니 충분히 높게 시작하세요."},
+ {ed:"Cut throttle and roll one hundred eighty degrees, so you are upside down beside the tree.",kd:"스로틀을 빼고 180° 롤해 나무 옆에서 뒤집힙니다."},
+ {ed:"Upside down, use yaw and roll together to circle the tree, keeping it in the center of your view. Gravity pulls you down. Only use short throttle taps.",kd:"뒤집힌 채 요와 롤을 함께 써서 나무를 화면 중앙에 두고 돕니다. 하강은 중력에 맡기고 스로틀은 짧게만 줍니다."},
+ {ed:"Well before the ground, roll upright, add throttle to stop the descent, and fly away.",kd:"바닥에 닿기 한참 전에 롤로 바로 서고, 스로틀로 하강을 멈춘 뒤 빠져나갑니다."}]
+};
+
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+let store={};try{store=JSON.parse(localStorage.getItem('fpvbible')||'{}')}catch(e){}
+store.m=store.m||{};store.d=store.d||{};store.mode=store.mode||2;store.vo=store.vo||'en';store.cc=store.cc??true;
+const save=()=>{try{localStorage.setItem('fpvbible',JSON.stringify(store))}catch(e){}};
+
+/* ---------- library ---------- */
+let curLv=0;
+function renderLib(){const q=$('#q').value.trim().toLowerCase();
+  const list=TR.filter(t=>(!curLv||t.lv==curLv)&&(!q||(t.ko+' '+t.en).toLowerCase().includes(q)));
+  $('#list').innerHTML=list.map(t=>`<a class="card" href="#t-${t.id}"><span class="no">${String(TR.indexOf(t)+1).padStart(2,'0')}</span><span><b>${t.ko}</b><i>${t.en}</i></span><span class="lvb l${t.lv}">${LV[t.lv]}</span>${store.m[t.id]?'<span class="ok">MASTER</span>':''}${(store.rc||{})[t.id]&&store.rc[t.id].all>=70?'<span class="ok">🎮 PASS</span>':''}</a>`).join('')||'<p class="empty">검색 결과가 없습니다.</p>';
+  const n=TR.filter(t=>store.m[t.id]).length;$('#pc').textContent=`MASTER ${n}/${TR.length}`;$('#pb').style.width=(n/TR.length*100)+'%'}
+$('#q').addEventListener('input',renderLib);
+document.querySelectorAll('#lib .chip').forEach(b=>b.onclick=()=>{curLv=+b.dataset.lv;document.querySelectorAll('#lib .chip').forEach(x=>x.classList.toggle('on',x===b));renderLib()});
+
+/* ---------- three scene ---------- */
+const cv=$('#cv'),view=$('#view');
+const ren=new THREE.WebGLRenderer({canvas:cv,antialias:true});ren.setPixelRatio(Math.min(2,devicePixelRatio||1));
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x0d0f0b);scene.fog=new THREE.Fog(0x0d0f0b,30,90);
+const cam=new THREE.PerspectiveCamera(48,4/3,.05,300);
+scene.add(new THREE.HemisphereLight(0xe6edd0,0x0a0b08,.95));const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(6,12,4);scene.add(dl);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshBasicMaterial({color:0x0f110c}));ground.rotation.x=-Math.PI/2;scene.add(ground);
+const grid=new THREE.GridHelper(80,80,0x3b4130,0x1d2118);grid.position.y=.005;scene.add(grid);
+function ring(r,c,dash){const pts=[];for(let i=0;i<=96;i++){const a=i/96*Math.PI*2;pts.push(new V3(Math.cos(a)*r,.02,Math.sin(a)*r))}const g=new THREE.BufferGeometry().setFromPoints(pts);const l=new THREE.Line(g,new THREE.LineDashedMaterial({color:c,dashSize:dash,gapSize:dash,transparent:true,opacity:.6}));l.computeLineDistances();return l}
+const rings=new THREE.Group();rings.add(ring(4,0x6b7034,.25),ring(8,0x3b4130,.4));scene.add(rings);
+
+function mkDrone(){const g=new THREE.Group(),mb=new THREE.MeshStandardMaterial({color:0xc4c8b9,metalness:.35,roughness:.45}),md=new THREE.MeshStandardMaterial({color:0x2a2d25,roughness:.7}),mp=new THREE.MeshBasicMaterial({color:0xe3f04c,transparent:true,opacity:.55,side:THREE.DoubleSide});
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(.075,.035,.15),mb));
+  for(const s of [1,-1]){const a=new THREE.Mesh(new THREE.BoxGeometry(.3,.012,.02),md);a.rotation.y=s*Math.PI/4;g.add(a)}
+  const props=[];for(const [x,z] of [[.105,.105],[-.105,.105],[.105,-.105],[-.105,-.105]]){const m=new THREE.Mesh(new THREE.CylinderGeometry(.016,.016,.03,12),md);m.position.set(x,.02,z);g.add(m);const p=new THREE.Mesh(new THREE.CircleGeometry(.068,20),mp);p.rotation.x=-Math.PI/2;p.position.set(x,.038,z);g.add(p);props.push(p);
+    const bl=new THREE.Mesh(new THREE.BoxGeometry(.13,.004,.012),new THREE.MeshBasicMaterial({color:0xe3f04c}));bl.position.set(x,.04,z);g.add(bl);props.push(bl)}
+  const c=new THREE.Mesh(new THREE.BoxGeometry(.032,.03,.03),md);c.position.set(0,.01,.085);g.add(c);
+  const ln=new THREE.Mesh(new THREE.CylinderGeometry(.009,.009,.012,10),new THREE.MeshBasicMaterial({color:0xe3f04c}));ln.rotation.x=Math.PI/2;ln.position.set(0,.012,.102);g.add(ln);
+  g.scale.setScalar(4);g.userData.props=props;return g}
+const drone=mkDrone();scene.add(drone);
+const shadow=new THREE.Mesh(new THREE.CircleGeometry(.55,24),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.5}));shadow.rotation.x=-Math.PI/2;scene.add(shadow);
+const burst=new THREE.Group();{const m=new THREE.LineBasicMaterial({color:0xf06b52});for(let i=0;i<12;i++){const a=i/12*Math.PI*2,r=i%2?.9:1.5;burst.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new V3(0,0,0),new V3(Math.cos(a)*r,0,Math.sin(a)*r)]),m))}const c=new THREE.Mesh(new THREE.SphereGeometry(.28,12,8),new THREE.MeshBasicMaterial({color:0xf06b52}));burst.add(c)}burst.visible=false;scene.add(burst);
+
+const propG=new THREE.Group();scene.add(propG);let propBox=null;
+const mGrey=new THREE.MeshStandardMaterial({color:0x8d918a,roughness:.6}),mDark=new THREE.MeshStandardMaterial({color:0x2b2f27,roughness:.8}),mEdge=new THREE.LineBasicMaterial({color:0xe3f04c,transparent:true,opacity:.35});
+function box(w,h,d,m,x,y,z,edge){const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);propG.add(b);if(edge){const e=new THREE.LineSegments(new THREE.EdgesGeometry(b.geometry),mEdge);e.position.copy(b.position);propG.add(e)}return b}
+function buildProps(t){propG.clear();const p=t.prop||{},P=p.pos||[0,0,0];const[x,,z]=P;
+  if(p.t==='pole'){const c=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,4.6,12),mGrey);c.position.set(x,2.3,z);propG.add(c);box(.5,.25,.5,mGrey,x,.12,z);box(.9,.1,.16,mGrey,x+.4,4.55,z);const l=new THREE.Mesh(new THREE.SphereGeometry(.13,12,8),new THREE.MeshBasicMaterial({color:0xf3d36b}));l.position.set(x+.75,4.42,z);propG.add(l)}
+  else if(p.t==='gate'){const m=new THREE.MeshStandardMaterial({color:0xe3f04c,emissive:0x3a3f10,roughness:.5});box(.16,2.5,.16,m,x-1.6,1.25,z);box(.16,2.5,.16,m,x+1.6,1.25,z);box(3.36,.16,.16,m,x,2.5,z)}
+  else if(p.t==='building'){box(8,10,9,mDark,x,5,z-1.5,true)}
+  else if(p.t==='wall'){box(6,3,1,mDark,x,1.5,z,true)}
+  else if(p.t==='gap'){box(1.2,6,2,mDark,x-1.15,3,z,true);box(1.2,6,2,mDark,x+1.15,3,z,true)}
+  else if(p.t==='tree'){const h=p.h||6,tm=new THREE.Mesh(new THREE.CylinderGeometry(.15,.22,h*.35,8),new THREE.MeshStandardMaterial({color:0x4a3a2a}));tm.position.set(x,h*.175,z);propG.add(tm);
+    const fm=new THREE.MeshStandardMaterial({color:0x34442a,roughness:.9,flatShading:true});for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(1.6-i*.38,h*.42,8),fm);c.position.set(x,h*.32+i*h*.2,z);propG.add(c)}}
+  propBox=propG.children.length?new THREE.Box3().setFromObject(propG):null;
+  rings.position.set(x,0,z)}
+
+/* tube mesh by sample index (drawRange = progress) */
+const RS=6;
+function tube(pts,r,mat,dash){const n=pts.length,pos=new Float32Array(n*RS*3),idx=[];const nr=new V3(0,1,0),tmp=new V3();let pT=null;
+  for(let i=0;i<n;i++){const T=pts[Math.min(n-1,i+1)].clone().sub(pts[Math.max(0,i-1)]);if(T.lengthSq()<1e-9)T.copy(pT||new V3(0,0,1));T.normalize();
+    if(!pT&&Math.abs(T.y)>.9)nr.set(1,0,0);nr.addScaledVector(T,-nr.dot(T));if(nr.lengthSq()<1e-6)nr.set(T.z,0,-T.x);nr.normalize();const bn=new V3().crossVectors(T,nr);
+    for(let j=0;j<RS;j++){const a=j/RS*Math.PI*2;tmp.copy(pts[i]).addScaledVector(nr,Math.cos(a)*r).addScaledVector(bn,Math.sin(a)*r);pos[(i*RS+j)*3]=tmp.x;pos[(i*RS+j)*3+1]=tmp.y;pos[(i*RS+j)*3+2]=tmp.z}pT=T}
+  for(let i=0;i<n-1;i++){if(dash&&Math.floor(i/6)%2)continue;for(let j=0;j<RS;j++){const a=i*RS+j,b=i*RS+(j+1)%RS;idx.push(a,a+RS,b,b,a+RS,b+RS)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(idx);return new THREE.Mesh(g,mat)}
+const M=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:o<1,opacity:o,depthWrite:o>=1});
+const lines=new THREE.Group();scene.add(lines);
+let L={};
+function clearLines(){lines.children.forEach(m=>m.geometry.dispose());lines.clear();L={}}
+
+/* ---------- camera control ---------- */
+const cs={az:2.2,el:.36,dist:16,tgt:new V3(),mode:'3d'};const camT=new V3(),camS=new V3();let camEx=0;let base={};
+const ptr=new Map();let pinch=0;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});});
+cv.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const p=ptr.get(e.pointerId),dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+  if(ptr.size===1){cs.az-=dx*.008;cs.el=clp(cs.el+dy*.006,.03,1.45)}else if(ptr.size===2){const [a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch)cs.dist=clp(cs.dist*pinch/d,4,80);pinch=d}});
+const up=e=>{ptr.delete(e.pointerId);if(ptr.size<2)pinch=0};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();cs.dist=clp(cs.dist*(1+e.deltaY*.001),4,80)},{passive:false});
+cv.addEventListener('dblclick',()=>Object.assign(cs,{az:base.az,el:base.el,dist:base.dist}));
+function frameTo(pts){const b=new THREE.Box3();pts.forEach(p=>b.expandByPoint(p));if(propBox)b.union(propBox);b.expandByPoint(new V3(b.min.x,0,b.min.z));
+  const c=b.getCenter(new V3()),s=b.getSize(new V3());cs.tgt.copy(c);const asp=view.clientWidth/Math.max(1,view.clientHeight);cs.dist=(s.length()*.62+3)*(asp<1.2?1.1:1);base={az:cs.az,el:cs.el,dist:cs.dist}}
+function rs(){const w=view.clientWidth,h=view.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(rs);ro.observe(view);
+
+/* ---------- trick state ---------- */
+let T=null,C=null,mode='all',mi=0,src=null,i0=0,i1=0,t=0,dur=1,playing=true,spd=1,loop=true,hold=0;
+function compile(tk){if(tk._c)return tk._c;const tr=new Tr(tk.st);tk.b(tr);const S=deriveSticks(tr.S);
+  const steps=tk.steps.map((_,k)=>{let a=S.findIndex(s=>s.s===k+1),b=a;for(let i=S.length-1;i>=0;i--)if(S[i].s===k+1){b=i;break}return{a:Math.max(0,a-1),b}});
+  const P=tk.prop&&tk.prop.pos?vv(tk.prop.pos):new V3();
+  const miss=tk.miss.map(m=>makeMiss(S,m,P));return tk._c={S,steps,miss,pts:S.map(s=>s.p)}}
+function modes(){return['all',...T.steps.map((_,k)=>k+1),'miss','learn']}
+function openTrick(id){const tk=TR.find(x=>x.id===id);if(!tk){location.hash='';return}T=tk;C=compile(tk);
+  $('#lib').style.display='none';$('#tr').classList.add('on');scrollTo(0,0);
+  $('#trn').textContent=tk.en.toUpperCase();$('#trl').textContent='LV.'+tk.lv+' '+LV[tk.lv];
+  buildProps(tk);clearLines();
+  L.ideal=tube(C.pts,.05,M(0xe3f04c,.2));L.step=tube(C.pts,.055,M(0xe3f04c,.5));L.prog=tube(C.pts,.07,M(0xe3f04c,1));
+  lines.add(L.ideal,L.step,L.prog);
+  cs.az=2.2;cs.el=.36;rs();frameTo(C.pts.concat(...C.miss.map(m=>m.S.map(s=>s.p))));
+  $('#modes').innerHTML=modes().map(m=>`<button class="chip${m==='miss'?' miss':''}" data-m="${m}">${m==='all'?'전체':m==='miss'?'실수':m==='learn'?'습득':'STEP '+m}</button>`).join('');
+  $('#modes').querySelectorAll('button').forEach(b=>b.onclick=()=>setMode(isNaN(+b.dataset.m)?b.dataset.m:+b.dataset.m));
+  mi=0;setMode('all')}
+function missLines(){if(L.miss){lines.remove(L.miss,L.mprog);L.miss.geometry.dispose();L.mprog.geometry.dispose()}
+  const pts=C.miss[mi].S.map(s=>s.p);L.miss=tube(pts,.05,M(0xf06b52,.65),true);L.mprog=tube(pts,.065,M(0xf06b52,1));lines.add(L.miss,L.mprog)}
+function setMode(m){mode=m;const c=C;
+  if(m==='miss'){missLines();src=c.miss[mi].S;i0=0;i1=src.length-1}
+  else{src=c.S;if(typeof m==='number'){i0=c.steps[m-1].a;i1=c.steps[m-1].b}else{i0=0;i1=src.length-1}}
+  if(L.miss){L.miss.visible=L.mprog.visible=m==='miss'}
+  L.prog.visible=m!=='miss';L.step.visible=typeof m==='number';if(L.step.visible)L.step.geometry.setDrawRange(i0*RS*6,(i1-i0)*RS*6);
+  dur=(i1-i0)/FPS;t=0;hold=0;playing=true;lastKey='';
+  $('#modes').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m==String(m)));
+  const ob=$('#modes .on');if(ob)ob.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});
+  $('#trk').classList.toggle('red',m==='miss');
+  $('#mk').innerHTML=m==='all'?C.steps.slice(1).map(s=>`<i style="left:calc(${(s.a/(C.S.length-1)*100).toFixed(2)}% - 1px)"></i>`).join(''):'';
+  if(typeof rcCancel==='function')rcCancel();
+  head();panel();update()}
+
+/* ---------- titles & panel ---------- */
+function head(){const n=T.steps.length,E=T.en.toUpperCase();let eb,h,en,sub,big='',red=false;
+  if(mode==='all'){eb=`// ${E} · OVERVIEW`;h=T.ko;en=T.en.toUpperCase();sub=T.sum;big='L'+T.lv}
+  else if(mode==='miss'){const m=T.miss[mi];eb=`// ${E} · PRO TIP`;h='자주 하는 실수';en='COMMON MISTAKE';sub=m.t;red=true}
+  else if(mode==='learn'){eb=`// ${E} · MASTERY`;h='기술 습득';en='MASTER IT';sub='단계 반복 → 전체 → 실수 확인 → 시뮬 → 실기 순서로.'}
+  else{const s=T.steps[mode-1];eb=`// ${E} · STEP ${String(mode).padStart(2,'0')}/${String(n).padStart(2,'0')}`;h=s.t;en=s.e;sub=s.d;big=String(mode).padStart(2,'0')}
+  $('#eb').textContent=eb;$('#eb').classList.toggle('red',red);$('#h2').textContent=h;$('#ten').textContent=en;$('#sub').textContent=sub;$('#big').textContent=big;
+  $('#dots').innerHTML=typeof mode==='number'?T.steps.map((_,k)=>`<i class="${k<mode?'on':''}"></i>`).join(''):''}
+function panel(){const p=$('#pn');
+  if(mode==='all'){p.innerHTML=`<div class="meta"><span>LV.${T.lv} ${LV[T.lv]}</span><span>${T.steps.length} STEPS</span><span>${(C.S.length/FPS).toFixed(1)}s</span>${T.pre.map(id=>{const x=TR.find(y=>y.id===id);return x?`<a href="#t-${id}">선수: ${x.ko}</a>`:''}).join('')}</div>
+    <h3>단계 구성</h3><ul class="sl">${T.steps.map((s,k)=>`<li><button data-k="${k+1}"><span class="n">${String(k+1).padStart(2,'0')}</span><span><b>${s.t}</b><small>${s.d}</small></span></button></li>`).join('')}</ul>`;
+    p.querySelectorAll('.sl button').forEach(b=>b.onclick=()=>{setMode(+b.dataset.k);scrollTo({top:0,behavior:'smooth'})})}
+  else if(mode==='miss'){const m=T.miss[mi];p.innerHTML=(T.miss.length>1?`<div class="ms">${T.miss.map((x,k)=>`<button class="chip${k===mi?' on':''}" data-k="${k}">실수 ${k+1}</button>`).join('')}</div>`:'')+
+    `<div class="warn"><div class="wh">WARNING</div><div class="wb"><p><b>${m.t}</b> — ${m.d}</p><p class="fx">${m.f}</p><p class="sm">아크로 기술 — 반드시 시뮬레이터에서 먼저 연습하세요.</p></div></div>
+    <p style="margin-top:12px;color:var(--mu);font-size:14px">노란 선이 정상 궤적, 빨간 점선이 실수했을 때의 궤적입니다.</p>`;
+    p.querySelectorAll('.ms button').forEach(b=>b.onclick=()=>{mi=+b.dataset.k;setMode('miss')})}
+  else if(mode==='learn'){const done=!!store.m[T.id];p.innerHTML=`<h3>연습 드릴</h3><ul class="ck">${T.drill.map((d,k)=>`<li><label><input type="checkbox" data-k="${k}" ${store.d[T.id+':'+k]?'checked':''}><span>${d}</span></label></li>`).join('')}</ul>
+    <button class="mbtn${done?' done':''}" id="bM">${done?'MASTERED ✓':'이 기술 마스터 표시'}</button>
+    <h3>습득 루틴</h3><ol class="rt"><li>STEP 단계를 0.25x~0.5x로 반복하며 스틱 모양을 손에 익히기</li><li>전체를 1x로 보며 박자 세기</li><li>실수 탭에서 실패 궤적과 교정 포인트 확인</li><li>시뮬레이터(Liftoff · Uncrashed · Velocidrone · TRYP FPV)에서 20회 연속 성공</li><li>실기는 넓은 공터, 평소보다 높은 고도에서 시작</li></ol>
+    <p style="color:var(--mu);font-size:14px">이 시뮬의 스틱은 아크로(레이트) 모드 기준 — 풀스틱 ≈ 690°/s. 본인 레이트가 낮으면 스틱을 더 오래 잡아야 합니다.</p>`;
+    p.querySelectorAll('.ck input').forEach(c=>c.onchange=()=>{store.d[T.id+':'+c.dataset.k]=c.checked;save()});
+    $('#bM').onclick=()=>{store.m[T.id]=!store.m[T.id];save();panel()}}
+  else{const s=T.steps[mode-1],d=(DETAIL[T.id]||[])[mode-1];p.innerHTML=`<h3>${s.t} <span style="font:400 20px var(--en);color:var(--mu)">${s.e}</span></h3>
+    <p style="font-size:17px">${d?d.kd:s.d}</p>${d?`<p style="color:var(--mu);font-size:14px;font-style:italic">${d.ed}</p>`:''}
+    <button class="chip" id="bRe" style="margin:4px 0 12px">설명 다시 듣기</button>
+    <p style="color:var(--mu);font-size:14px">스틱 화면의 빨간 원이 출발점, 화살표가 움직이는 방향입니다. 0.25x로 낮춰 반복하면서 손가락으로 같이 따라 해 보세요.</p>`;
+    $('#bRe').onclick=()=>{if(store.vo==='off'){store.vo='en';save();voLbl()}const c=cueData(i0);lastKey=c.key;playing=true;say(c.key,c.en,c.ko)}}}
+
+/* ---------- sticks ---------- */
+const sL=$('#sL'),sR=$('#sR');
+function drawStick(cvs,pts,act,full,from){const c=cvs.getContext('2d'),W=cvs.width,m=W*.08,S=W-2*m;c.clearRect(0,0,W,W);c.fillStyle='#181b14';c.fillRect(m,m,S,S);
+  c.strokeStyle='#3a4030';c.lineWidth=2;c.beginPath();c.moveTo(W/2,m);c.lineTo(W/2,W-m);c.moveTo(m,W/2);c.lineTo(W-m,W/2);c.stroke();
+  c.strokeStyle='#e8eadf';c.lineWidth=5;const k=W*.13;for(const[x,y,dx,dy]of[[m,m,1,1],[W-m,m,-1,1],[m,W-m,1,-1],[W-m,W-m,-1,-1]]){c.beginPath();c.moveTo(x+dx*k,y);c.lineTo(x,y);c.lineTo(x,y+dy*k);c.stroke()}
+  const P=([x,y])=>[W/2+x*S*.44,W/2-y*S*.44];
+  // whole path of this section (faint dashed)
+  c.setLineDash([6,6]);c.lineWidth=2;c.strokeStyle='rgba(200,206,160,.28)';c.beginPath();full.forEach((p,i)=>c[i?'lineTo':'moveTo'](...P(p)));c.stroke();c.setLineDash([]);
+  // recent trail, fading
+  c.lineWidth=5;c.lineCap='round';
+  for(let i=1;i<pts.length;i++){c.strokeStyle=`rgba(227,240,76,${(i/pts.length)**1.4*.9})`;c.beginPath();c.moveTo(...P(pts[i-1]));c.lineTo(...P(pts[i]));c.stroke()}
+  const [x,y]=P(pts[pts.length-1]),d=W*.12;
+  // where this movement started: hollow ring + arrow to current
+  if(from){const [fx,fy]=P(from),dist=Math.hypot(x-fx,y-fy);
+    c.strokeStyle='#f06b52';c.lineWidth=3;c.beginPath();c.arc(fx,fy,W*.045,0,Math.PI*2);c.stroke();
+    if(dist>W*.09){const a=Math.atan2(y-fy,x-fx),ex=x-Math.cos(a)*d*.75,ey=y-Math.sin(a)*d*.75,h=W*.05;
+      c.setLineDash([4,5]);c.lineWidth=2.5;c.beginPath();c.moveTo(fx+Math.cos(a)*W*.045,fy+Math.sin(a)*W*.045);c.lineTo(ex,ey);c.stroke();c.setLineDash([]);
+      c.fillStyle='#f06b52';c.beginPath();c.moveTo(ex,ey);c.lineTo(ex-Math.cos(a-.5)*h,ey-Math.sin(a-.5)*h);c.lineTo(ex-Math.cos(a+.5)*h,ey-Math.sin(a+.5)*h);c.closePath();c.fill()}}
+  c.fillStyle=act?'#e3f04c':'#c9cfa0';c.fillRect(x-d/2,y-d/2,d,d);c.strokeStyle='#0a0b08';c.lineWidth=2;c.strokeRect(x-d/2,y-d/2,d,d)}
+// find where the current stick movement began: walk back while the stick keeps moving
+function moveStart(arr,i,lo){const mv=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);let j=i;
+  while(j>lo&&mv(arr[j],arr[j-1])<.006)j--;          // skip the current hold
+  while(j>lo&&mv(arr[j],arr[j-1])>=.006)j--;         // walk back through the move
+  return mv(arr[j],arr[i])>.08?arr[j]:null}
+function stickXY(st){const[th,yw,pi,ro]=st,T2=th*2-1;return store.mode===2?[[yw,T2],[ro,pi]]:[[yw,pi],[ro,T2]]}
+let stCache=null;
+function sticks(i){if(!stCache||stCache.src!==src||stCache.m!==store.mode){const L2=[],R2=[];for(const s of src){const[l,r]=stickXY(s.st);L2.push(l);R2.push(r)}stCache={src,m:store.mode,L:L2,R:R2}}
+  const a=Math.max(i0,i-40),hl=stCache.L.slice(a,i+1),hr=stCache.R.slice(a,i+1),fl=stCache.L.slice(i0,i1+1),fr=stCache.R.slice(i0,i1+1);
+  const st=src[i].st,lA=Math.max(Math.abs(hl.at(-1)[0]),Math.abs(store.mode===1?hl.at(-1)[1]:0))>.55,rA=Math.max(Math.abs(hr.at(-1)[0]),Math.abs(store.mode===2?hr.at(-1)[1]:0))>.55;
+  drawStick(sL,hl,lA,fl,moveStart(stCache.L,i,i0));drawStick(sR,hr,rA,fr,moveStart(stCache.R,i,i0));$('#thb').style.height=(st[0]*100)+'%';$('#thv').textContent=Math.round(st[0]*100)+'%';
+  const nm=[['YAW','왼쪽','오른쪽'],['PITCH','뒤로','앞으로'],['ROLL','왼쪽','오른쪽']],o=[];
+  for(let k=0;k<3;k++){const v=st[k+1];if(Math.abs(v)>.28)o.push(`${nm[k][0]} ${v<0?'◀ '+nm[k][1]:nm[k][2]+' ▶'} ${Math.round(Math.abs(v)*100)}%`)}
+  $('#rd').textContent=o.join('  ·  ')||(st[0]>.6?'THROTTLE 펀치':st[0]<.12?'THROTTLE 컷':'스틱 중립')}
+$('#bMode').onclick=()=>{store.mode=store.mode===2?1:2;save();modeLbl();update()};
+function modeLbl(){$('#bMode').textContent='MODE '+store.mode;$('#lL').textContent=store.mode===2?'L: THR / YAW':'L: PITCH / YAW';$('#lR').textContent=store.mode===2?'R: PITCH / ROLL':'R: THR / ROLL'}
+
+/* ---------- subtitles & voice ---------- */
+let lastKey='';const synth=window.speechSynthesis||null;const au=new Audio();au.preload='auto';
+function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3200)}
+function speakKo(txt){if(!synth){toast('이 기기·앱에서는 한국어 음성을 지원하지 않아요. EN 음성을 써 주세요.');return}
+  try{synth.cancel();synth.resume&&synth.resume();const u=new SpeechSynthesisUtterance(txt);u.lang='ko-KR';const v=synth.getVoices().find(v=>/^ko/i.test(v.lang));if(v)u.voice=v;u.rate=1.05;
+    u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')toast('한국어 음성이 재생되지 않아요 — 무음 모드를 확인하세요.')};synth.speak(u)}catch(e){}}
+function busy(){return(!au.paused&&!au.ended)||(synth&&synth.speaking)}
+function say(key,en,ko,soft){if(store.vo==='off')return;if(soft&&busy())return;stopVoice();
+  if(store.vo==='ko')return speakKo(ko);
+  au.src='audio/'+key+'.mp3';const p=au.play();
+  if(p&&p.catch)p.catch(err=>{if(err&&err.name==='NotAllowedError')toast('화면을 한 번 탭하면 음성이 켜져요');else if(synth){try{const u=new SpeechSynthesisUtterance(en);u.lang='en-US';synth.speak(u)}catch(e){}}})}
+function stopVoice(){try{au.pause()}catch(e){}try{synth&&synth.cancel()}catch(e){}}
+function cueData(i){let en='',ko='',key='';
+  if(mode==='miss'){const m=T.miss[mi];en=m.en;ko=m.t+'. '+m.f;key=T.id+'-m'+mi}
+  else if(mode==='learn'){en=T.sumEn;ko=T.sum;key=T.id+'-sum'}
+  else if(typeof mode==='number'){const d=(DETAIL[T.id]||[])[mode-1],s=T.steps[mode-1];if(d){en=d.ed;ko=s.t+'. '+d.kd;key=T.id+'-d'+mode}else{en=s.en;ko=s.d;key=T.id+'-s'+mode}}
+  else{const k=src[i].s,s=T.steps[k-1];if(s){en=s.en;ko=s.t+'. '+s.d;key=T.id+'-s'+k}}
+  return{en,ko,key}}
+// long narration -> show one sentence at a time, synced to audio progress
+function ccText(txt){const ss=txt.match(/[^.!?]+[.!?]+/g)||[txt];if(ss.length<2)return txt;
+  let f=0;if(store.vo==='en'&&au.duration&&!au.paused&&au.src.includes(lastKey))f=au.currentTime/au.duration;else if(ccText.k===lastKey&&ccText.f)f=ccText.f;
+  ccText.k=lastKey;ccText.f=f;const tot=txt.length;let acc=0;for(const x of ss){acc+=x.length;if(f*tot<=acc)return x.trim()}return ss[ss.length-1].trim()}
+function cue(i){const c=cueData(i);const tx=store.cc?ccText(c.en):'';if($('#cc').textContent!==tx)$('#cc').textContent=tx;
+  if(c.key!==lastKey){lastKey=c.key;if(playing&&c.key)say(c.key,c.en,c.ko,mode==='all')}}
+function voLbl(){const b=$('#bVo');b.textContent=store.vo==='off'?'VOICE OFF':store.vo==='en'?'VOICE EN':'음성 KO';b.classList.toggle('on',store.vo!=='off');b.setAttribute('aria-pressed',store.vo!=='off');
+  $('#bCC').classList.toggle('on',store.cc);$('#bCC').setAttribute('aria-pressed',store.cc)}
+$('#bVo').onclick=()=>{store.vo=store.vo==='off'?'en':store.vo==='en'?'ko':'off';save();voLbl();stopVoice();
+  if(store.vo!=='off'&&src){const i=Math.min(i1,i0+Math.floor(t*FPS)),c=cueData(i);lastKey=c.key;if(!playing)playing=true;say(c.key,c.en,c.ko);toast(store.vo==='en'?'영어 음성 안내 켜짐':'한국어 음성 안내 켜짐 (기기 음성)')}else toast('음성 안내 꺼짐')};
+$('#bCC').onclick=()=>{store.cc=!store.cc;save();voLbl();update()};
+
+
+/* ---------- playback ---------- */
+const ICP='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>',ICS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+const q2=new QT(),fpvQ=new QT().setFromEuler(new THREE.Euler(28*D2R,Math.PI,0,'YXZ'));
+function update(){if(!src)return;const i=Math.min(i1,i0+Math.floor(t*FPS)),s=src[i];
+  drone.position.copy(s.p);drone.quaternion.copy(s.q);shadow.position.set(s.p.x,.01,s.p.z);shadow.material.opacity=clp(.55-s.p.y*.04,.08,.55);shadow.scale.setScalar(1+s.p.y*.06);
+  const rng=(i-i0)*RS*6;
+  if(mode==='miss'){L.mprog.geometry.setDrawRange(0,rng);const cr=C.miss[mi].crash;burst.visible=cr>=0&&i>=cr;if(burst.visible)burst.position.set(src[cr].p.x,.05,src[cr].p.z);$('#flash').classList.toggle('on',cr>=0&&i>=cr&&i<cr+20)}
+  else{burst.visible=false;$('#flash').classList.remove('on');L.prog.geometry.setDrawRange(i0*RS*6,rng);if(typeof mode==='number'){}}
+  // HUD
+  const pv=src[Math.max(0,i-1)].p,sp=s.p.distanceTo(pv)*FPS,up=new V3(0,1,0).applyQuaternion(s.q),fw=new V3(0,0,1).applyQuaternion(s.q),lf=new V3(1,0,0).applyQuaternion(s.q);
+  const roll=Math.atan2(lf.y,up.y)/D2R,pitch=Math.asin(clp(-fw.y,-1,1))/D2R;
+  $('#hud').innerHTML=`<span>ALT ${s.p.y.toFixed(1)} M</span><span>SPD ${sp.toFixed(1)}</span><span>ROLL ${Math.round(roll)}°</span><span>PITCH ${Math.round(pitch)}°</span>`;
+  // tags
+  let tg=[];if(mode==='miss')tg=T.miss[mi].tags.map(x=>`<span class="tag r">${x}</span>`);else if(typeof mode==='number')tg=[`<span class="tag">${T.steps[mode-1].tag}</span>`];else{const st=T.steps[s.s-1];if(st&&mode==='all')tg=[`<span class="tag">${String(s.s).padStart(2,'0')} · ${st.tag}</span>`]}
+  const th=tg.join('');if($('#tags').innerHTML!==th)$('#tags').innerHTML=th;
+  sticks(i);cue(i);
+  const f=dur?t/dur:0;$('#rng').value=Math.round(f*1000);$('#rng').style.setProperty('--f',(f*100)+'%');$('#tm').textContent=`${t.toFixed(1)} / ${dur.toFixed(1)}s`;
+  $('#bPlay').innerHTML=playing?ICS:ICP}
+let last=performance.now();
+function loopF(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
+  if(src&&$('#tr').classList.contains('on')){
+    if(playing){if(hold>0){hold-=dt;if(hold<=0){t=0;if(typeof mode!=='number')lastKey=''}}else{t+=dt*spd;if(t>=dur){t=dur;if(loop)hold=.6;else playing=false}}update()}
+    if(!playing&&src&&store.cc&&!au.paused)cue(Math.min(i1,i0+Math.floor(t*FPS)));
+    drone.userData.props.forEach((p,k)=>p.rotation.z+=(k%2?1:-1)*.9);
+    const myOn=typeof myD!=='undefined'&&myD.on;
+    if(cs.mode==='fpv'){const s=myOn?myD.g:drone;cam.position.copy(s.position).add(new V3(0,.15,.25).applyQuaternion(s.quaternion));cam.quaternion.copy(s.quaternion).multiply(fpvQ);drone.visible=myOn;if(myOn)myD.g.visible=false}
+    else{drone.visible=true;if(myOn)myD.g.visible=true;
+      // 내 드론이 트릭 화면 밖으로 나가면 카메라가 내 드론 쪽으로 옮기고 물러나 둘 다 담음
+      let ex=0;camT.copy(cs.tgt);if(myOn){const d=myD.P.distanceTo(cs.tgt);ex=Math.max(0,d-cs.dist*.3);if(ex>0)camT.lerp(myD.P,Math.min(.8,ex/d))}
+      camEx+=(ex-camEx)*Math.min(1,dt*5);camS.lerp(camT,Math.min(1,dt*5));if(!myOn&&camEx<.05)camS.copy(cs.tgt);
+      const D=cs.dist+camEx*1.1,ce=Math.cos(cs.el);cam.position.set(camS.x+Math.sin(cs.az)*ce*D,camS.y+Math.sin(cs.el)*D,camS.z+Math.cos(cs.az)*ce*D);cam.lookAt(camS)}
+    rcTick(dt);
+    ren.render(scene,cam)}
+  requestAnimationFrame(loopF)}
+requestAnimationFrame(loopF);
+$('#bCam').onclick=()=>{cs.mode=cs.mode==='3d'?'fpv':'3d';cam.fov=cs.mode==='fpv'?92:48;cam.updateProjectionMatrix();$('#bCam').textContent=cs.mode==='fpv'?'3D':'FPV';$('#camlbl').textContent=cs.mode==='fpv'?'CAM_FPV':'CAM_3D'};
+$('#bPlay').onclick=()=>{if(!playing&&t>=dur)t=0;playing=!playing;if(playing)lastKey='';else stopVoice();update()};
+$('#rng').addEventListener('input',e=>{playing=false;hold=0;t=e.target.value/1000*dur;update()});
+const SP=[1,.5,.25];$('#bSpd').onclick=()=>{spd=SP[(SP.indexOf(spd)+1)%3];$('#bSpd').textContent=spd+'x'};
+$('#bLoop').onclick=()=>{loop=!loop;$('#bLoop').classList.toggle('on',loop);$('#bLoop').setAttribute('aria-pressed',loop)};
+function step(d){const ms=modes(),k=ms.indexOf(mode);setMode(ms[(k+d+ms.length)%ms.length])}
+$('#bPrev').onclick=()=>step(-1);$('#bNext').onclick=()=>step(1);
+addEventListener('keydown',e=>{if(!T||!$('#tr').classList.contains('on')||e.target.tagName==='INPUT')return;if(e.key===' '){e.preventDefault();$('#bPlay').click()}else if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1)});
+
+/* 내 드론:
+   따라 하기 동안 정답 드론은 반투명 고스트로 라인을 날고, 내 드론은 내 스틱으로 아크로 비행.
+   물리는 정답 스틱을 만든 deriveSticks의 거꾸로 — 스틱 = 몸체 회전 속도(MAXR rad/s, 지수 .62), 스로틀 = 몸체 위쪽 추력 thr×38 m/s², 중력 G.
+   정답 스틱을 그대로 넣으면 거의 같은 길을 난다. */
+const myD={g:mkDrone(),on:false,crashed:false,trail:null,tn:0,
+  A:{p:new V3(),v:new V3(),q:new QT()},B:{p:new V3(),v:new V3(),q:new QT()},P:new V3(),Q:new QT()};
+myD.g.traverse(o=>{if(o.material){o.material=o.material.clone();if(o.material.color&&o.material.color.getHex()===0xe3f04c)o.material.color.setHex(0x5ad1ff);else if(o.material.color&&o.material.color.getHex()===0xc4c8b9)o.material.color.setHex(0x7fd8ff)}});
+myD.g.visible=false;scene.add(myD.g);
+{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(3*6000),3));g.setDrawRange(0,0);
+  myD.trail=new THREE.Line(g,new THREE.LineBasicMaterial({color:0x5ad1ff}));myD.trail.frustumCulled=false;myD.trail.visible=false;scene.add(myD.trail)}
+const ghostMats=[];drone.traverse(o=>{if(o.material)ghostMats.push({m:o.material,t:o.material.transparent,o:o.material.opacity,d:o.material.depthWrite})});
+function ghost(on){for(const g of ghostMats){g.m.transparent=on?true:g.t;g.m.opacity=on?g.o*.32:g.o;g.m.depthWrite=on?false:g.d;g.m.needsUpdate=true}}
+function myReset(){const a=src[i0],b=src[Math.min(i1,i0+1)];
+  simRates=loadSimRates();const X=myD.B;X.p.copy(a.p);X.q.copy(a.q);X.v.copy(b.p).sub(a.p).multiplyScalar(FPS);X.w=[0,0,0];
+  myD.P.copy(a.p);myD.Q.copy(a.q);myD.crashed=false;myD.tn=0;myD.boxes=null;
+  myD.trail.geometry.setDrawRange(0,0);myD.on=true;myD.g.visible=true;myD.trail.visible=true;ghost(true);myPlace()}
+function myHide(){myD.on=false;myD.g.visible=false;myD.trail.visible=false;ghost(false)}
+function myPlace(){myD.g.position.copy(myD.P);myD.g.quaternion.copy(myD.Q)}
+const _w=new V3(),_dq=new QT(),_up=new V3(),_iq=new QT();
+function rateOf(s){return Math.sign(s)*Math.pow(Math.abs(s),1/.62)*MAXR}
+/* 내 드론 = 드론에듀패스 시뮬 M모드(아크로)와 같은 비행:
+   레이트·스로틀 곡선은 src/rescue/rates.ts(베타플라이트 식, 화면 값 → 시뮬 손감각 SIM_RATE_K), 물리는 flight.ts acroStep(군 FPV 추력 45·공기 저항 0.28, 반응 0.012초).
+   레이트 값은 시뮬에 저장된 FPV 레이트('drone-sim.rescue.fpv-rates2', 예전 'fpv-rates'), 없으면 시뮬 기본 'FPV 기본 — 실기 손감각'. 여기서 고치지 않음(시뮬 레이트 화면에서). */
+const SIM_RATE_K=491/670;
+const FPV_DEF_RATES={model:'actual',roll:{a:200,b:670,c:.5},pitch:{a:200,b:670,c:.7},yaw:{a:200,b:Math.round(401/SIM_RATE_K),c:.7},thrMid:.5,thrExpo:0,idle:.04};
+function loadSimRates(){const rd=k=>{try{const v=localStorage.getItem('drone-sim.rescue.'+k);return v?JSON.parse(v):null}catch(e){return null}};
+  let r=rd('fpv-rates2'),src2='시뮬에 저장한 FPV 레이트';
+  if(!r){const o=rd('fpv-rates');if(o&&o.roll){const up=a=>o.model==='actual'?{a:a.a,b:a.b/SIM_RATE_K,c:a.c}:{a:a.a/SIM_RATE_K,b:a.b,c:a.c};r={...o,roll:up(o.roll),pitch:up(o.pitch),yaw:up(o.yaw)}}}
+  if(!r||!r.roll||!r.pitch||!r.yaw){r=FPV_DEF_RATES;src2='시뮬 기본 FPV 레이트'}
+  r={model:r.model==='betaflight'?'betaflight':'actual',roll:r.roll,pitch:r.pitch,yaw:r.yaw,thrMid:r.thrMid??.5,thrExpo:r.thrExpo??0,idle:r.idle??.04,from:src2};return r}
+let simRates=loadSimRates();
+function bfRateDeg(r,axis,st){const x=Math.max(-1,Math.min(1,st)),ax=Math.abs(x),{a,b,c}=r[axis];
+  if(r.model==='actual'){const expof=ax*(Math.pow(x,5)*c+x*(1-c));return x*a+Math.max(0,b-a)*expof}
+  const xe=c?x*Math.pow(ax,3)*c+x*(1-c):x,rc=a>2?a+14.54*(a-2):a;let deg=200*rc*xe;if(b)deg*=1/Math.max(.01,Math.min(1,1-ax*b));return deg}
+function simRateDeg(r,axis,st){if(r.model!=='actual')return bfRateDeg(r,axis,st)*SIM_RATE_K;const{a,b,c}=r[axis];return bfRateDeg({...r,[axis]:{a,b:Math.max(a,b*SIM_RATE_K),c}},axis,st)}
+function throttleOut(r,stick){const t=(Math.max(-1,Math.min(1,stick))+1)/2,mid=r.thrMid,tmp=t-mid,span=tmp>0?1-mid:mid,k=span>0?tmp/span:0;
+  const curve=mid+tmp*(1-r.thrExpo+r.thrExpo*k*k);return r.idle+Math.max(0,Math.min(1,curve))*(1-r.idle)}
+const DZ=v=>Math.abs(v)<.02?0:v,D2=Math.PI/180;
+// 내 스틱 → 몸체 회전 속도(rad/s): 이 페이지 몸체 축은 x = 피치(앞 +), y = 요(오른쪽 −), z = 롤(오른쪽 +)
+function myRates(u){return[simRateDeg(simRates,'pitch',DZ(u[2]))*D2,-simRateDeg(simRates,'yaw',DZ(u[1]))*D2,simRateDeg(simRates,'roll',DZ(u[3]))*D2]}
+// 시뮬 군 FPV(추력 45·반응 0.012초)보다 무겁게 —
+// 추력 36(호버 스로틀 약 27%), 회전 반응 0.07초, 공기 저항 0.4. 보조(assist): 1 = 기울여도 뜨는 힘 유지(기울기 보정), 2 = + 바닥 1m 위 쿠션
+const SIM_THRUST=36,SIM_DRAG=.4,SIM_VZDRAG=.5,ACRO_TAU=.07;
+function phys(X,u,d){_w.set(rateOf(u[2]),-rateOf(u[1]),rateOf(u[3]));const a=_w.length()*d;
+  if(a>1e-9){_dq.setFromAxisAngle(_w.normalize(),a);X.q.multiply(_dq).normalize()}
+  _up.set(0,1,0).applyQuaternion(X.q);X.v.addScaledVector(_up,Math.max(0,u[0])*38*d);X.v.y-=G*d;X.p.addScaledVector(X.v,d)}
+// 고스트에 묶지 않고 내 스틱 그대로 자유 비행(B만).
+// 판정은 위치가 아니라 자세(고스트와 기울기·뒤집힘 차이)로 너그럽게 본다.
+function simPhys(X,u,d,assist){const want=myRates(u),k=Math.min(1,d/ACRO_TAU);X.w=X.w||[0,0,0];for(let i=0;i<3;i++)X.w[i]+=(want[i]-X.w[i])*k;
+  _w.set(X.w[0],X.w[1],X.w[2]);const a=_w.length()*d;if(a>1e-9){_dq.setFromAxisAngle(_w.normalize(),a);X.q.multiply(_dq).normalize()}
+  let thr=throttleOut(simRates,u[0]*2-1)*SIM_THRUST;_up.set(0,1,0).applyQuaternion(X.q);
+  // 기울기 보정: 바로 서 있을 땐(위쪽이 하늘 쪽) 기울인 만큼 추력을 더해 높이가 덜 빠지게 (최대 1.8배), 뒤집히면 그대로
+  if(assist>=1&&_up.y>.35)thr*=Math.min(1.8,1/_up.y);
+  // 바닥 쿠션: 1.5m 아래로 내려가면 위로 받쳐 줌(내려가는 속도를 줄이고 들어 올림)
+  if(assist>=2&&X.p.y<1.5){const k=1.5-X.p.y;if(X.v.y<0)X.v.y*=Math.max(0,1-d*8*k);X.v.y+=k*14*d}
+  X.v.x+=(_up.x*thr-SIM_DRAG*X.v.x)*d;X.v.z+=(_up.z*thr-SIM_DRAG*X.v.z)*d;X.v.y+=(_up.y*thr-G-SIM_VZDRAG*X.v.y)*d;X.p.addScaledVector(X.v,d)}
+function myStep(h,u,gi,tol){if(myD.crashed)return;const n=Math.max(1,Math.ceil(h/(1/240))),d=h/n,B=myD.B;
+  const as=tol?tol.assist??0:0;for(let k=0;k<n;k++){simPhys(B,u,d,as);if(B.p.y<.06){B.p.y=.06;if(B.v.y<0)B.v.y=0;B.v.x*=.9;B.v.z*=.9}}
+  myD.P.copy(B.p);myD.Q.copy(B.q);
+  const lvl=tol?tol.crash:2,canCrash=lvl>=1;
+  if(lvl>=2&&myD.P.y<=.06&&myD.tn>30)myD.crashed=true;
+  if(propBox&&propBox.containsPoint(myD.P)){if(!myD.boxes||myD.bfor!==propG.children.length){myD.bfor=propG.children.length;myD.boxes=propG.children.filter(o=>o.isMesh).map(o=>new THREE.Box3().setFromObject(o))}
+    if(canCrash&&myD.boxes.some(b=>b.containsPoint(myD.P)))myD.crashed=true}
+  myPlace();const pos=myD.trail.geometry.attributes.position;if(myD.tn<6000){pos.setXYZ(myD.tn++,myD.P.x,myD.P.y,myD.P.z);pos.needsUpdate=true;myD.trail.geometry.setDrawRange(0,myD.tn)}}
+
+/* ---------- 조종기로 따라 하기 (2026-12-05) ----------
+   조종기 보정은 드론에듀패스 사이트(같은 주소)에 저장된 값을 먼저 쓰고, 없으면 이 화면에서 간단 보정.
+   스틱 값: 스로틀 0~1, 요·피치·롤 -1~1 (오른쪽·앞으로가 +) — 트릭 정답 st와 같은 기준. */
+const RC_OWN='drone-sim.fpvtrick.calibration';
+const RC_SHARED=['drone-sim.calibration.v1','drone-sim.rescue.calibration','drone-sim.agri.calibration'];
+// 반응 여유(lag)를 넓히고, 회전량 a0°, crash 0 = 추락 없음(자유 비행이라 정답대로 해도 길이 조금씩 달라 소품에 닿을 수 있음), 2 = 바닥·소품 추락(엄격만)
+// 흐름 위주:
+// big = 큰 입력을 정답의 이만큼만 같은 방향으로 넣으면 인정, full = 필요한 회전의 이만큼 돌면 회전량 만점, a0 = 더 돈 것 허용(°)
+// 쉬움·보통 더 완화, 단계별 하한(step) 없음
+const TOLS=[{n:'쉬움',ax:.7,th:.8,lag:1,pass:40,a0:150,full:.35,big:.25,crash:0,assist:2,step:0},{n:'보통',ax:.6,th:.7,lag:.8,pass:50,a0:100,full:.5,big:.35,crash:0,assist:1,step:0},{n:'엄격',ax:.3,th:.4,lag:.25,pass:80,a0:25,full:.85,big:.7,crash:2,assist:0,step:20}];
+store.rc=store.rc||{};store.rcTol=store.rcTol??0;
+let rcPad=null,rcCal=null,rcUser=null,rcRun=null,rcCd=0,rcSaved={loop:true,spd:1};
+function rcReadJson(k){try{const v=JSON.parse(localStorage.getItem(k)||'{}');return v&&typeof v==='object'?v:{}}catch(e){return{}}}
+function rcFindCal(id){const own=rcReadJson(RC_OWN);if(own[id])return own[id];
+  for(const k of RC_SHARED){const m=rcReadJson(k);if(m[id]&&m[id].sticks)return m[id]}return null}
+function rcNorm(v,c){const o=v-c.center,sp=o>=0?c.max-c.center:c.center-c.min;if(!(sp>1e-6))return 0;return Math.max(-1,Math.min(1,o/sp*c.sign))}
+function rcPoll(){const ps=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];
+  const p=ps.find(g=>g.connected&&g.axes.length>=4)||null;
+  if(!p){if(rcPad){rcPad=null;rcCal=null;rcUser=null;rcUi()}return}
+  if(!rcPad||rcPad.id!==p.id){rcPad={id:p.id};rcCal=rcFindCal(p.id);rcUi()}
+  rcPad.axes=[...p.axes];
+  if(rcCal){const r=n=>{const c=rcCal.sticks[n];return c?rcNorm(p.axes[c.index]??0,c):0};
+    rcUser=[(r('throttle')+1)/2,r('yaw'),r('pitch'),r('roll')]}else rcUser=null}
+function rcUi(){const st=$('#rcSt');if(!st)return;
+  if(!rcPad){st.textContent='조종기 없음';st.classList.remove('con')}
+  else{st.textContent=(rcCal?'연결됨 · ':'보정 필요 · ')+rcPad.id.replace(/\s*\(.*$/,'').slice(0,24);st.classList.toggle('con',!!rcCal)}
+  const okMode=T&&mode!=='miss'&&mode!=='learn';
+  const busy2=!!rcRun||rcCd>0||!!rcReady||!!rcGuide;
+  $('#rcGo').disabled=!rcPad||!rcCal||!okMode||busy2;$('#rcGuideB').disabled=!rcPad||!rcCal||!T||busy2;
+  $('#rcCalB').disabled=!rcPad||busy2;
+  $('#rcGo').textContent=typeof mode==='number'?`▶ STEP ${mode} 따라 하기`:'▶ 전체 따라 하기';
+  document.querySelectorAll('#rc [data-tol]').forEach(b=>b.classList.toggle('on',+b.dataset.tol===store.rcTol));
+  $('#rcTip').textContent=!rcPad?'조종기를 USB로 연결하고 아무 스틱이나 움직이세요. 3초 카운트다운 뒤 영상과 같은 타이밍으로 스틱을 움직이면, 내 입력(하늘색)과 정답(라임)을 비교해 PASS를 줍니다.'
+    :!rcCal?'이 조종기는 아직 보정값이 없어요. [조종기 보정]으로 30초만에 맞춰 주세요. (드론에듀패스 실기·수색 시뮬에서 보정했다면 같은 브라우저에서 자동으로 불러옵니다.)'
+    :!okMode?'실수·습득 화면에서는 따라 하기를 쓰지 않아요. 전체나 STEP을 고르세요.'
+    :`따라 하기를 시작하면 정답 드론은 반투명 고스트, 하늘색 드론이 내 조종기로 나는 내 드론이에요 — 드론에듀패스 시뮬 M모드(아크로) 방식에 조금 무거운 기체, 레이트는 ${simRates.from}(${simRates.model==='actual'?`Actual ${simRates.roll.a}·${simRates.roll.b}°/s`:`RC ${simRates.roll.a} · Super ${simRates.roll.b}`}). 처음엔 0.5x·0.25x로 천천히, 🪜 단계별로 익히세요. 점수 = 회전량 60% + 스틱 흐름 40% — 비슷하게만 돌면 PASS(위치는 안 봐요 — 자유롭게 날아도 돼요).`;
+  rcBests()}
+function rcBests(){const el=$('#rcBest');if(!el||!T)return;const r=store.rc[T.id]||{},P=TOLS[store.rcTol].pass,o=[];
+  T.steps.forEach((_,k)=>{const v=r['s'+(k+1)];o.push(`<span class="${v>=P?'p':''}">STEP ${k+1} ${v!=null?v+(v>=P?' ✓':''):'—'}</span>`)});
+  const a=r.all;o.push(`<span class="${a>=P?'p':''}">전체 ${a!=null?a+(a>=P?' ✓':''):'—'}</span>`);if(r.course)o.push('<span class="p">🪜 단계별 코스 완료</span>');el.innerHTML=o.join('')}
+document.querySelectorAll('#rc [data-tol]').forEach(b=>b.onclick=()=>{store.rcTol=+b.dataset.tol;save();rcUi()});
+addEventListener('gamepadconnected',()=>{rcPoll();rcUi()});addEventListener('gamepaddisconnected',()=>{rcPoll();rcUi()});
+
+// 내 입력을 스틱 화면 위에 하늘색 점으로
+function rcDrawUser(){if(!rcUser)return;const[l,r]=stickXY(rcUser);
+  for(const[cv,p]of[[$('#sL'),l],[$('#sR'),r]]){const c=cv.getContext('2d'),W=cv.width,m=W*.08,S=W-2*m,x=W/2+p[0]*S*.44,y=W/2-p[1]*S*.44;
+    c.strokeStyle='#5ad1ff';c.lineWidth=4;c.beginPath();c.arc(x,y,W*.06,0,Math.PI*2);c.stroke();c.fillStyle='rgba(90,209,255,.35)';c.fill()}}
+
+// 따라 하기
+function rcStart(){if(!rcCal||!T)return;rcSaved={loop,spd};loop=false;playing=false;t=0;hold=0;update();myReset();
+  rcCd=3;stopVoice();rcUi();$('#rcOv').classList.add('on');$('#rcOv').innerHTML='<div class="cd">3</div>'}
+$('#rcGo').onclick=rcStart;
+function rcBegin(){rcCd=0;myReset();rcRun={mode,i0,i1,n:i1-i0+1,user:new Array(i1-i0+1).fill(null),path:new Array(i1-i0+1).fill(null),crashAt:-1,tol:TOLS[store.rcTol],spd};
+  t=0;playing=true;lastKey='';$('#rcOv').innerHTML='<div class="live">● REC — 영상과 같이 스틱을 움직이세요</div>';rcUi()}
+function rcTick(dt){rcPoll();gReadyTick(dt);
+  if(rcCd>0){const before=Math.ceil(rcCd);rcCd-=dt;const now=Math.ceil(rcCd);if(rcCd<=0)rcBegin();else if(now!==before)$('#rcOv').innerHTML=`<div class="cd">${now}</div>`}
+  if(rcRun&&rcUser){const k=Math.min(rcRun.n-1,Math.floor(t*FPS));if(k>=0)rcRun.user[k]=rcUser.slice();
+    if(playing){const was=myD.crashed;myStep(dt*rcRun.spd,rcUser,Math.min(i1,i0+Math.max(0,k)),rcRun.tol);if(myD.crashed&&!was){rcRun.crashAt=k;const lv=$('#rcOv .live');if(lv){lv.textContent='💥 추락 — 고스트를 끝까지 보세요';lv.style.color='var(--rd)'}}}}
+  if(rcRun&&!playing&&t>=dur)rcFinish();
+  if(rcUser&&src&&$('#tr').classList.contains('on')){if(!playing)sticks(Math.min(i1,i0+Math.floor(t*FPS)));rcDrawUser()}}
+// 빈 칸(화면이 느려 건너뛴 프레임)은 앞 값으로
+function rcFill(a){let last=null;for(let i=0;i<a.length;i++){if(a[i])last=a[i];else a[i]=last}let nx=null;for(let i=a.length-1;i>=0;i--){if(a[i])nx=a[i];else a[i]=nx}return a}
+const AXN=['스로틀','요(러더)','피치(엘리베이터)','롤(에일러론)'],AXD=[['내림','올림'],['왼쪽','오른쪽'],['뒤로(당김)','앞으로(밂)'],['왼쪽','오른쪽']];
+// 한 구간 채점: 맞음(프레임마다 타이밍 여유 안에서 가장 가까운 값) 60% + 큰 입력(정답 50%+)을 같은 방향으로 충분히 했는지 40%
+function rcScore(a,b,R){const U=R.user,tol=R.tol,lag=Math.max(2,Math.round(tol.lag*FPS*Math.min(1,R.spd*2))),tg=i=>src[R.i0+i].st;
+  let wOk=0,wAll=0;const miss=[];
+  for(let i=a;i<=b;i++){const T2=tg(i),w=1+2*Math.max(Math.abs(T2[1]),Math.abs(T2[2]),Math.abs(T2[3]));let ok=false;
+    for(let j=Math.max(a,i-lag);j<=Math.min(b,i+lag)&&!ok;j++){const u=U[j];if(!u)continue;
+      ok=Math.abs(u[0]-T2[0])*2<tol.th*2&&Math.abs(u[1]-T2[1])<tol.ax&&Math.abs(u[2]-T2[2])<tol.ax&&Math.abs(u[3]-T2[3])<tol.ax}
+    wAll+=w;if(ok)wOk+=w}
+  let kHit=0,kAll=0;
+  for(let ax=1;ax<4;ax++){for(const sg of[1,-1]){let pk=0,at=-1;for(let i=a;i<=b;i++){const v=tg(i)[ax]*sg;if(v>pk){pk=v;at=i}}
+    if(pk<.5)continue;kAll++;let best=0;const w2=lag*2;for(let j=Math.max(a,at-w2-Math.round(.3*FPS));j<=Math.min(b,at+w2+Math.round(.3*FPS));j++){const u=U[j];if(u)best=Math.max(best,u[ax]*sg)}
+    if(best>=pk*(tol.big??.6))kHit++;else miss.push({ax,sg,pk,best})}}
+  // 스로틀 펀치·컷
+  {let hi=0,lo=1;for(let i=a;i<=b;i++){hi=Math.max(hi,tg(i)[0]);lo=Math.min(lo,tg(i)[0])}
+    let uh=0,ul=1;for(let j=a;j<=b;j++){const u=U[j];if(u){uh=Math.max(uh,u[0]);ul=Math.min(ul,u[0])}}
+    if(hi>.6){kAll++;if(uh>=hi-(tol.big<.5?.35:.25))kHit++;else miss.push({ax:0,sg:1,pk:hi,best:uh})}
+    if(lo<.12){kAll++;if(ul<=(tol.big<.5?.3:.22))kHit++;else miss.push({ax:0,sg:-1,pk:1-lo,best:1-ul})}}
+  const m=wAll?wOk/wAll:0,k=kAll?kHit/kAll:m,stick=100*(.3*m+.7*k); // 흐름(큰 입력을 같은 방향·순서로)이 70%, 프레임마다 맞춤은 30%
+  // 회전량: 이 단계에서 정답 스틱이 만드는 축별 회전(°)과 내 스틱이 만든 회전을 비교 — 타이밍은 안 봄(스틱 점수가 봄).
+  // 위치는 안 봄(자유 비행이라 길이 달라도 됨).
+  const G=[0,0,0],Mv=[0,0,0],rd=57.3/FPS;
+  // 늦게 넣은 입력도 인정: 내 회전은 단계 끝 + 반응 여유(lag)까지 셈 (다음 단계 입력을 조금 앞당겨 셀 수 있음)
+  // 앞·뒤(+/−)를 따로 셈 — 밀었다 당기는 단계에서 서로 지워지지 않게
+  const Gp=[0,0,0],Gn=[0,0,0],Mp=[0,0,0],Mn=[0,0,0];
+  for(let i=a;i<=b;i++){const g=tg(i);for(let k=0;k<3;k++){const r=rateOf(g[k+1])*rd;G[k]+=r;if(r>0)Gp[k]+=r;else Gn[k]-=r}}
+  // 내 회전 = 내 레이트(시뮬과 같은 식)로 실제로 돈 각도. 늦게 넣어도 되게 0 ~ 반응 여유(lag)만큼 늦춘 구간 중 가장 잘 맞는 것
+  const myRot=(u,k)=>{const r=simRateDeg(simRates,['yaw','pitch','roll'][k],DZ(u[k+1]))/FPS;return k===0?r:r};
+  // 회전량 = 정답 회전마다(축·방향) 필요한 만큼의 full 배 돌았으면 만점(무게 = 정답 각도), 많이 더 돈 것(1.8배 + a0° 넘게)만 깎음
+  let gSum=0;for(let k=0;k<3;k++)gSum+=Gp[k]+Gn[k];
+  const A0=R.tol.a0??60,FULL=R.tol.full??.65;
+  const rotScore=(P,N)=>{let w=0,got=0,over=0;for(let k=0;k<3;k++)for(const[g,m]of[[Gp[k],P[k]],[Gn[k],N[k]]]){if(g>=20){w+=g;got+=g*Math.min(1,m/(g*FULL))}over+=Math.max(0,m-g*1.8-A0)}
+    const ach=w?got/w:1;return{ach,v:100*Math.max(0,Math.min(1,ach))-100*Math.min(1,over/(A0+90))}};
+  let path=-1,ach=1;
+  for(let sh=0;sh<=lag;sh+=3){const P=[0,0,0],N=[0,0,0];
+    for(let i=a+sh;i<=Math.min(R.n-1,b+sh);i++){const u=U[i];if(u)for(let k=0;k<3;k++){const r=myRot(u,k);if(r>0)P[k]+=r;else N[k]-=r}}
+    const r=rotScore(P,N);if(r.v>path){path=r.v;ach=r.ach;for(let k=0;k<3;k++){Mp[k]=P[k];Mn[k]=N[k]}}}
+  path=Math.max(0,path);
+  if(R.crashAt>=0&&R.crashAt<=b)path*=Math.max(0,(R.crashAt-a)/Math.max(1,b-a));
+  let mk=0;for(let k=1;k<3;k++)if(Gp[k]+Gn[k]>Gp[mk]+Gn[mk])mk=k;
+  const sg=Gp[mk]>=Gn[mk],rot=gSum>=45?{ax:['요','피치','롤'][mk],g:Math.round(sg?Gp[mk]:Gn[mk]),m:Math.round(sg?Mp[mk]:Mn[mk])}:null;
+  // 크게 도는 단계(90°+)에서 회전을 거의 안 했으면 그 단계는 통과 못 함 — 스로틀만 따라 해서 PASS 나오지 않게
+  // 돌았는지가 중심: 회전량 60% + 스틱 40%. 크게 도는 단계에서 필요한 회전의 20%도 못 돌면 그 단계 35점 상한
+  const noRot=gSum>=90&&ach<.2;let sc=.4*stick+.6*path;if(noRot)sc=Math.min(sc,35);
+  return{noRot,score:Math.round(sc),stick:Math.round(stick),path:Math.round(path),rot,miss}}
+function rcFinish(){const R=rcRun;rcRun=null;loop=rcSaved.loop;spd=R.spd;
+  if(!R.user.some(Boolean)){$('#rcOv').classList.remove('on');rcUi();return}
+  rcFill(R.user);const P=R.tol.pass,res=[];
+  if(typeof R.mode==='number'){const r=rcScore(0,R.n-1,R);res.push({k:R.mode,...r})}
+  else{C.steps.forEach((st,k)=>{const a=Math.max(0,st.a-R.i0),b=Math.min(R.n-1,st.b-R.i0);if(b>a)res.push({k:k+1,...rcScore(a,b,R)})})}
+  const total=typeof R.mode==='number'?res[0].score:Math.round(res.reduce((s,r)=>s+r.score,0)/Math.max(1,res.length));
+  const pass=total>=P&&(typeof R.mode==='number'||(R.tol.step?res.every(r=>r.score>=P-R.tol.step):true)&&!res.some(r=>r.noRot));
+  const rec=store.rc[T.id]=store.rc[T.id]||{};
+  // 최고 기록은 1x에서만 (느린 속도는 연습)
+  if(R.spd===1){for(const r of res){const key='s'+r.k;if(rec[key]==null||r.score>rec[key])rec[key]=r.score}if(typeof R.mode!=='number'&&(rec.all==null||total>rec.all))rec.all=total;save()}
+  const tips=[];for(const r of res)for(const m of r.miss.slice(0,2)){const nm=AXN[m.ax],dir=m.ax===0?(m.sg>0?'펀치(올림)':'컷(내림)'):AXD[m.ax][m.sg>0?1:0];
+    tips.push(`STEP ${r.k} · ${nm} ${dir}: 정답 ${Math.round(m.pk*100)}% → 내 입력 ${Math.round(Math.max(0,m.best)*100)}%`)}
+  const lines=res.map(r=>`<li>STEP ${r.k} — ${T.steps[r.k-1].t} <b style="float:right;color:${r.score>=P?'var(--lm)':'var(--rd)'}">${r.score}</b><br><small style="color:var(--mu)">스틱 ${r.stick} · 회전량 ${r.path}${r.rot?` (${r.rot.ax} 정답 ${r.rot.g}° → 내 ${r.rot.m}°)`:''}</small></li>`).join('')+(R.crashAt>=0?'<li style="color:var(--rd)">💥 비행 중 추락 — 추락 뒤 구간은 회전량 0점</li>':'');
+  $('#rcOv').innerHTML=`<div class="res${pass?'':' bad'}"><h3>${pass?'PASS':'RETRY'}</h3>
+    <div class="sc">${total}점 · 기준 ${P}점 (${R.tol.n})${R.spd<1?` · 속도 ${R.spd}x — 최고 기록은 1x만`:''}</div>
+    <ul>${lines}</ul>${pass&&R.spd===1&&typeof R.mode!=='number'&&!store.m[T.id]?'<p style="margin:10px 0 0;color:var(--lm);font-size:13px">전체 PASS! 습득 화면에서 이 기술을 마스터로 표시할 수 있어요.</p>':''}${tips.length?`<ul>${tips.slice(0,4).map(x=>`<li>⚠ ${x}</li>`).join('')}</ul>`:''}
+    ${rcGuide?gResultRow(pass):'<div class="row"><button class="go" id="rcAgain">다시 하기</button><button id="rcClose">닫기</button></div>'}</div>`;
+  if(rcGuide)gResultWire(pass);
+  else{$('#rcAgain').onclick=()=>rcStart();$('#rcClose').onclick=()=>{$('#rcOv').classList.remove('on');$('#rcOv').innerHTML='';myHide()}}
+  playing=false;rcUi()}
+// 다른 단계·트릭으로 바꾸면 따라 하기 취소
+function rcCancel(){if(rcRun||rcCd>0||rcReady){rcRun=null;rcCd=0;rcReady=null;loop=rcSaved.loop}
+  if(!rcSwitching){if(rcGuide){clearTimeout(rcGuide.tm);rcGuide=null}myHide()}
+  $('#rcOv').classList.remove('on');$('#rcOv').innerHTML='';rcUi()}
+
+/* 단계별 따라 하기:
+   STEP마다 0.5x → 1x, PASS하면 다음 단계, 마지막에 전체 1x. 각 시도 전 '시작 자세'(그 구간 첫 스틱)에 맞추면 카운트다운. */
+let rcGuide=null,rcReady=null,rcSwitching=false;
+const G_SPEEDS=[.5,1];
+function gList(){const o=[];T.steps.forEach((_,k)=>G_SPEEDS.forEach(sp=>o.push({m:k+1,sp})));o.push({m:'all',sp:1});return o}
+function gName(it){return it.m==='all'?'전체 · 1x':`STEP ${it.m} — ${T.steps[it.m-1].t} · ${it.sp}x`}
+function gLadder(){const g=rcGuide;return '<div class="gl">'+g.list.map((it,i)=>`<span class="${i<g.i?'d':i===g.i?'c':''}">${it.m==='all'?'전체':'S'+it.m}${it.m==='all'?'':' '+it.sp+'x'}${i<g.i?' ✓':''}</span>`).join('')+'</div>'}
+function gStart(){if(!rcCal||!T)return;rcGuide={list:gList(),i:0,fails:0,tm:0,spd0:spd};gGo()}
+function gGo(){const g=rcGuide;if(!g)return;clearTimeout(g.tm);const it=g.list[g.i];
+  rcSwitching=true;setMode(it.m);rcSwitching=false;spd=it.sp;$('#bSpd').textContent=spd+'x';
+  rcSaved={loop,spd:g.spd0};loop=false;playing=false;t=0;hold=0;update();stopVoice();myReset();
+  rcReady={held:0};$('#rcOv').classList.add('on');
+  $('#rcOv').innerHTML=`<div class="rdy"><div class="gk">🪜 단계별 ${g.i+1} / ${g.list.length}</div><b>${gName(it)}</b>
+    <p id="gRdyP">시작 자세 — 스틱 그림에서 하늘색 점(내 스틱)을 라임 네모(정답) 자리에 맞추세요</p><div class="bar2"><i id="gRdyB"></i></div>
+    ${gLadder()}<div class="row"><button class="go" id="gNow">바로 시작</button><button id="gStop">그만</button></div></div>`;
+  $('#gNow').onclick=gCount;$('#gStop').onclick=gStop;rcUi()}
+function gCount(){if(!rcReady)return;rcReady=null;rcCd=3;$('#rcOv').innerHTML='<div class="cd">3</div>';rcUi()}
+function gStop(){myHide();const g=rcGuide;if(g){clearTimeout(g.tm);spd=g.spd0;$('#bSpd').textContent=spd+'x'}rcGuide=null;rcReady=null;rcCd=0;rcRun=null;loop=rcSaved.loop;
+  $('#rcOv').classList.remove('on');$('#rcOv').innerHTML='';rcUi()}
+// 시작 자세 확인 (rcTick에서): 스로틀 ±0.15, 나머지 ±0.2 안에 0.6초
+function gReadyTick(dt){if(!rcReady||!rcUser||!src)return;const tg=src[i0].st,u=rcUser;
+  const ok=Math.abs(u[0]-tg[0])<.15&&Math.abs(u[1]-tg[1])<.2&&Math.abs(u[2]-tg[2])<.2&&Math.abs(u[3]-tg[3])<.2;
+  rcReady.held=ok?rcReady.held+dt:0;const b=$('#gRdyB'),p=$('#gRdyP');
+  if(b)b.style.width=Math.min(100,rcReady.held/.6*100)+'%';if(p){p.classList.toggle('ok',ok);if(ok)p.textContent='좋아요 — 그대로 유지!'}
+  if(rcReady.held>=.6)gCount()}
+function gResultRow(pass){const g=rcGuide,last=g.i>=g.list.length-1,it=g.list[g.i];
+  if(pass&&last)return `<p style="margin:10px 0 0;color:var(--lm);font-weight:700">🎉 단계별 코스 완료! 모든 STEP과 전체를 통과했어요.</p><div class="row"><button class="go" id="gDone">닫기</button></div>`;
+  if(pass)return `${gLadder()}<p style="margin:10px 0 0;color:var(--lm);font-size:13px" id="gAuto">3초 뒤 다음: ${gName(g.list[g.i+1])}</p><div class="row"><button class="go" id="gNext">다음 단계 →</button><button id="gStop2">그만</button></div>`;
+  const slow=it.m!=='all'&&it.sp>.25&&g.fails>=1;
+  return `${gLadder()}<div class="row"><button class="go" id="gRetry">다시 하기</button>${slow?'<button id="gSlow">0.25x로 연습</button>':''}<button id="gSkip">건너뛰기</button><button id="gStop2">그만</button></div>`}
+function gResultWire(pass){const g=rcGuide,last=g.i>=g.list.length-1;
+  if(pass&&last){const rec=store.rc[T.id]=store.rc[T.id]||{};rec.course=true;save();const d=$('#gDone');if(d)d.onclick=gStop;const sp0=g.spd0;rcGuide=null;spd=sp0;$('#bSpd').textContent=spd+'x';rcBests();return}
+  const st=$('#gStop2');if(st)st.onclick=gStop;
+  if(pass){g.fails=0;const nx=()=>{g.i++;gGo()};$('#gNext').onclick=nx;
+    let n=3;g.tm=setTimeout(function tick(){n--;const a=$('#gAuto');if(!rcGuide||!a)return;if(n<=0)return nx();a.textContent=`${n}초 뒤 다음: ${gName(g.list[g.i+1])}`;g.tm=setTimeout(tick,1000)},1000)}
+  else{g.fails++;$('#gRetry').onclick=gGo;$('#gSkip').onclick=()=>{g.fails=0;g.i++;gGo()};
+    const sl=$('#gSlow');if(sl)sl.onclick=()=>{g.list[g.i]={...g.list[g.i],sp:.25};gGo()}}}
+$('#rcGuideB').onclick=gStart;
+
+
+// 간단 보정: 가운데 → 스로틀 위 → 러더 오른쪽 → 엘리베이터 위 → 에일러론 오른쪽
+const CAL_STEPS=[{h:'스틱 가운데',p:'양쪽 스틱을 모두 가운데에 두세요. <b>스로틀도 가운데</b>(반쯤 올림)에 두고 [다음]을 누르세요.'},
+  {n:'throttle',h:'스로틀 위로',p:'스로틀을 <b>맨 위로</b> 올린 채 [다음]을 누르세요. (Mode 2라면 왼쪽 스틱 위)'},
+  {n:'yaw',h:'러더 오른쪽',p:'러더(요)를 <b>오른쪽 끝</b>으로 민 채 [다음]을 누르세요. (Mode 2라면 왼쪽 스틱 오른쪽)'},
+  {n:'pitch',h:'엘리베이터 위로',p:'엘리베이터(피치)를 <b>위쪽 끝</b>으로 민 채 [다음]을 누르세요. (Mode 2라면 오른쪽 스틱 위)'},
+  {n:'roll',h:'에일러론 오른쪽',p:'에일러론(롤)을 <b>오른쪽 끝</b>으로 민 채 [다음]을 누르세요. (Mode 2라면 오른쪽 스틱 오른쪽)'}];
+let cal=null;
+function calShow(){const s=CAL_STEPS[cal.k];$('#rcCalN').textContent=`${cal.k+1} / ${CAL_STEPS.length}`;$('#rcCalH').textContent=s.h;$('#rcCalP').innerHTML=s.p;$('#rcCalA').textContent='';$('#rcCalOk').textContent=cal.k===CAL_STEPS.length-1?'저장':'다음'}
+$('#rcCalB').onclick=()=>{if(!rcPad)return;cal={k:0,center:null,sticks:{},used:new Set()};$('#rcCal').classList.add('on');calShow()};
+$('#rcCalX').onclick=()=>{cal=null;$('#rcCal').classList.remove('on')};
+$('#rcCalOk').onclick=()=>{if(!cal||!rcPad||!rcPad.axes)return;const ax=rcPad.axes;
+  if(cal.k===0){cal.center=ax.slice()}
+  else{let bi=-1,bd=0;ax.forEach((v,i)=>{if(cal.used.has(i))return;const d=v-cal.center[i];if(Math.abs(d)>Math.abs(bd)){bd=d;bi=i}});
+    if(bi<0||Math.abs(bd)<.3){$('#rcCalA').textContent='움직인 스틱을 찾지 못했어요. 끝까지 민 채로 [다음]을 눌러 주세요.';return}
+    const c=cal.center[bi],e=Math.abs(bd);cal.used.add(bi);cal.sticks[CAL_STEPS[cal.k].n]={index:bi,sign:bd>0?1:-1,center:c,min:c-e,max:c+e}}
+  if(cal.k<CAL_STEPS.length-1){cal.k++;calShow();return}
+  const own=rcReadJson(RC_OWN);own[rcPad.id]={version:1,deviceId:rcPad.id,sticks:cal.sticks,modeSwitch:[]};
+  try{localStorage.setItem(RC_OWN,JSON.stringify(own))}catch(e){}
+  rcCal=own[rcPad.id];cal=null;$('#rcCal').classList.remove('on');toast('조종기 보정을 저장했어요');rcUi()};
+setInterval(()=>{if(cal&&rcPad&&rcPad.axes&&cal.center){let bi=-1,bd=0;rcPad.axes.forEach((v,i)=>{if(cal.used.has(i))return;const d=v-cal.center[i];if(Math.abs(d)>Math.abs(bd)){bd=d;bi=i}});
+  $('#rcCalA').textContent=bi>=0&&Math.abs(bd)>=.3?`축 ${bi} 움직임 ${bd>0?'+':''}${bd.toFixed(2)}`:''}
+  if(cal&&rcPad&&!$('#tr').classList.contains('on'))rcPoll()},120);
+
+/* ---------- routing ---------- */
+function route(){const h=location.hash.slice(1);if(h.startsWith('t-'))return openTrick(h.slice(2));T=null;stopVoice();$('#tr').classList.remove('on');$('#lib').style.display='';renderLib()}
+addEventListener('hashchange',route);modeLbl();voLbl();route();
+}
+</script>
+</body>
+</html>
