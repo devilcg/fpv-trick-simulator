@@ -210,8 +210,8 @@ a{color:inherit}
       body.pm-on{overflow:hidden;overscroll-behavior:none}
       body.pm-on .view{position:fixed;inset:0;z-index:80;width:100vw;height:100vh;height:100dvh;max-height:none;aspect-ratio:auto;border:0}
       body.pm-on .view .cn,body.pm-on .view .osd,body.pm-on #tags{display:none}
-      body.pm-on #cc{top:52px;bottom:auto;max-width:56vw;font-size:13px}
-      body.pm-on #pm{display:block;position:absolute;inset:0;z-index:5;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+      body.pm-on #cc{top:88px;bottom:auto;max-width:56vw;font-size:13px}
+      body.pm-on #pm{display:block;position:absolute;inset:0;z-index:5;pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
       .pmTop{pointer-events:auto;position:absolute;left:0;right:0;top:0;height:46px;display:flex;align-items:center;gap:5px;padding:0 max(8px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left));background:linear-gradient(rgba(0,0,0,.78),rgba(0,0,0,0))}
       .pmTop b{font:700 13px var(--mono);color:var(--lm);letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:22vw}
       .pmTop .sp{flex:1}
@@ -219,7 +219,7 @@ a{color:inherit}
       .pmTop button.on{background:var(--lm);color:#111;border-color:var(--lm)}
       #pmM{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;min-width:0}
       #pmStat{font:700 11px var(--mono);color:#d6d9cc;white-space:nowrap}
-      .pmZ{pointer-events:auto;position:absolute;top:50px;bottom:0;width:36%;touch-action:none}
+      .pmZ{pointer-events:auto;position:absolute;top:50px;bottom:0;width:38%;touch-action:none}
       #pmZL{left:0}#pmZR{right:0}
       .pmB{position:absolute;border:2px solid rgba(227,240,76,.5);border-radius:50%;background:rgba(0,0,0,.28)}
       .pmB::before,.pmB::after{content:'';position:absolute;background:rgba(227,240,76,.25)}
@@ -231,7 +231,7 @@ a{color:inherit}
       #pmGo{pointer-events:auto;position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);height:52px;padding:0 22px;background:var(--lm);color:#111;border:0;font:700 15px var(--mono);white-space:nowrap}
       #pm.rs #pmGo,body.pm-on #view:has(#rcOv .res) #cc{display:none}
       #pm.busy #pmGo{background:rgba(10,11,8,.8);color:#d8dbcd;border:1px solid #3b412d;height:40px;font-size:13px}
-      body.pm-on #rcOv{place-items:center}
+      body.pm-on #rcOv{place-items:center;z-index:6}
       body.pm-on #rcOv .cd{font-size:84px}
       body.pm-on #rcOv .live{top:52px;font-size:11px}
       body.pm-on #rcOv .res,body.pm-on #rcOv .rdy{max-width:27vw;min-width:170px;padding:10px 12px;max-height:calc(100% - 130px);margin-top:-20px}
@@ -941,7 +941,8 @@ function loopF(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
     if(!playing&&src&&store.cc&&!au.paused)cue(Math.min(i1,i0+Math.floor(t*FPS)));
     drone.userData.props.forEach((p,k)=>p.rotation.z+=(k%2?1:-1)*.9);
     const myOn=typeof myD!=='undefined'&&myD.on;
-    if(cs.mode==='fpv'){const s=myOn?myD.g:drone;cam.position.copy(s.position).add(new V3(0,.15,.25).applyQuaternion(s.quaternion));cam.quaternion.copy(s.quaternion).multiply(fpvQ);drone.visible=myOn;if(myOn)myD.g.visible=false}
+    if(cs.mode==='chase')chaseCam(myOn?myD.g:drone,dt);
+    else if(cs.mode==='fpv'){const s=myOn?myD.g:drone;cam.position.copy(s.position).add(new V3(0,.15,.25).applyQuaternion(s.quaternion));cam.quaternion.copy(s.quaternion).multiply(fpvQ);drone.visible=myOn;if(myOn)myD.g.visible=false}
     else{drone.visible=true;if(myOn)myD.g.visible=true;
       // 내 드론이 트릭 화면 밖으로 나가면 카메라가 내 드론 쪽으로 옮기고 물러나 둘 다 담음
       let ex=0;camT.copy(cs.tgt);if(myOn){const d=myD.P.distanceTo(cs.tgt);ex=Math.max(0,d-cs.dist*.3);if(ex>0)camT.lerp(myD.P,Math.min(.8,ex/d))}
@@ -951,7 +952,20 @@ function loopF(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
     ren.render(scene,cam)}
   requestAnimationFrame(loopF)}
 requestAnimationFrame(loopF);
-$('#bCam').onclick=()=>{cs.mode=cs.mode==='3d'?'fpv':'3d';cam.fov=cs.mode==='fpv'?92:48;cam.updateProjectionMatrix();$('#bCam').textContent=cs.mode==='fpv'?'3D':'FPV';$('#camlbl').textContent=cs.mode==='fpv'?'CAM_FPV':'CAM_3D'};
+/* 추적 시점: 드론 뒤 3.4m·위 1.4m에서 진행 방향을 봄 — 핸드폰 모드 기본.
+   방향 = 수평 속도(1.5m/s 넘으면) 아니면 기체 앞쪽, 천천히 따라 돌아 플립·롤 때 화면이 뒤집히지 않게. */
+const chF=new V3(0,0,1),chP=new V3(),chL=new V3();let chOn=false;
+function chaseCam(s,dt){const p=s.position,v=new V3().subVectors(p,chL);chL.copy(p);v.y=0;let d=null;
+  if(chOn&&v.length()/Math.max(dt,1e-3)>1.5&&v.length()<2)d=v.normalize();
+  else{const f=new V3(0,0,1).applyQuaternion(s.quaternion);f.y=0;if(f.length()>.3)d=f.normalize()}
+  if(d)chF.lerp(d,Math.min(1,dt*2.5)).normalize();
+  const want=p.clone().addScaledVector(chF,-3.4);want.y=Math.max(.4,p.y+1.4);
+  if(!chOn||chP.distanceTo(want)>15){chP.copy(want);chOn=true}else chP.lerp(want,Math.min(1,dt*5));
+  cam.position.copy(chP);cam.lookAt(p.clone().addScaledVector(chF,2.5));drone.visible=true;if(typeof myD!=='undefined'&&myD.on)myD.g.visible=true}
+const CAM_N={chase:'추적',fpv:'FPV','3d':'3D'};
+function setCam(m){cs.mode=m;cam.fov=m==='fpv'?92:m==='chase'?70:48;cam.updateProjectionMatrix();chOn=false;
+  $('#bCam').textContent=m==='fpv'?'3D':'FPV';$('#camlbl').textContent=m==='fpv'?'CAM_FPV':m==='chase'?'CAM_CHASE':'CAM_3D'}
+$('#bCam').onclick=()=>setCam(cs.mode==='fpv'?'3d':'fpv');
 $('#bPlay').onclick=()=>{if(!playing&&t>=dur)t=0;playing=!playing;if(playing)lastKey='';else stopVoice();update()};
 $('#rng').addEventListener('input',e=>{playing=false;hold=0;t=e.target.value/1000*dur;update()});
 const SP=[1,.5,.25];$('#bSpd').onclick=()=>{spd=SP[(SP.indexOf(spd)+1)%3];$('#bSpd').textContent=spd+'x'};
@@ -1289,28 +1303,36 @@ function pmUi(){if(!pm.on||!T)return;
   const ms=['all',...T.steps.map((_,k)=>k+1)];
   $('#pmM').innerHTML=ms.map(m=>`<button data-m="${m}" class="${String(m)===String(mode)?'on':''}">${m==='all'?'전체':'S'+m}</button>`).join('');
   $('#pmM').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(rcGuide)gStop();setMode(b.dataset.m==='all'?'all':+b.dataset.m)});
-  $('#pmSpd').textContent=spd+'x';$('#pmCam').textContent=cs.mode==='fpv'?'3D':'FPV';$('#pmTol').textContent=TOLS[store.rcTol].n;
+  $('#pmSpd').textContent=spd+'x';$('#pmCam').textContent='📷 '+CAM_N[cs.mode];$('#pmTol').textContent=TOLS[store.rcTol].n;
   $('#pmLbL').textContent=store.mode===2?'THR(그대로) / YAW':'PITCH / YAW';$('#pmLbR').textContent=store.mode===2?'PITCH / ROLL':'THR(그대로) / ROLL';
   const busy=!!rcRun||rcCd>0||!!rcReady||!!rcGuide||!!(rp&&rp.tm);$('#pm').classList.toggle('busy',busy);$('#pm').classList.toggle('rs',!!$('#rcOv .res'));
   $('#pmGo').textContent=busy?'⏸ 멈춤':(typeof mode==='number'?`▶ STEP ${mode} 시작`:'▶ 전체 시작')+(store.rp.on?' · 🔁':'');
   $('#pmStat').textContent=rpStat()}
-async function pmEnter(){if(!T)return;pm.on=true;document.body.classList.add('pm-on');pm.t={};pm.v={L:[0,0],R:[0,0]};pm.v[pmThr()][1]=-.45;
+async function pmEnter(){if(!T)return;pm.on=true;pmZoomLock(true);document.body.classList.add('pm-on');pm.t={};pm.v={L:[0,0],R:[0,0]};pm.v[pmThr()][1]=-.45;
   if(mode==='miss'||mode==='learn')setMode('all');
-  rcPoll();rcUi();requestAnimationFrame(rs);
+  setCam('chase');rcPoll();rcUi();requestAnimationFrame(rs);
   try{if(document.documentElement.requestFullscreen&&!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(_){}
   try{await screen.orientation.lock('landscape')}catch(_){}
   try{pm.lock=await navigator.wakeLock.request('screen')}catch(_){}
   requestAnimationFrame(rs)}
-function pmExit(){if(!pm.on)return;if(rcGuide)gStop();else rcCancel();myHide();pm.on=false;pm.t={};document.body.classList.remove('pm-on');
+function pmExit(){if(!pm.on)return;if(rcGuide)gStop();else rcCancel();myHide();pm.on=false;pmZoomLock(false);pm.t={};document.body.classList.remove('pm-on');if(cs.mode==='chase')setCam('3d');
   try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(_){}try{screen.orientation.unlock()}catch(_){}
   try{if(pm.lock)pm.lock.release()}catch(_){}pm.lock=null;
   rcPoll();rcUi();requestAnimationFrame(rs)}
+/* 두 엄지를 동시에 올리면 브라우저가 핀치 확대로 받아 화면이 커지지 않게:
+   핸드폰 모드 동안 viewport를 확대 금지로, 두 손가락 touchmove·iOS gesture 이벤트를 막음. 3D 화면 끌기·핀치도 이 동안은 꺼짐(겹 화면이 터치를 다 받음). */
+const VP=document.querySelector('meta[name=viewport]'),VP0=VP?VP.content:'';
+function pmZoomLock(on){if(VP)VP.content=on?VP0+',maximum-scale=1,user-scalable=no':VP0}
+const pmNoZoom=e=>{if(pm.on&&(e.touches?e.touches.length>1:true))e.preventDefault()};
+document.addEventListener('touchmove',pmNoZoom,{passive:false});
+for(const g of['gesturestart','gesturechange','gestureend'])document.addEventListener(g,e=>{if(pm.on)e.preventDefault()},{passive:false});
+document.addEventListener('dblclick',e=>{if(pm.on)e.preventDefault()},{passive:false});
 $('#pmB').onclick=pmEnter;$('#pmX').onclick=pmExit;$('#pmRotX').onclick=pmExit;
 $('#pmGo').onclick=()=>{if($('#pm').classList.contains('busy'))return rpStop();rcStart()};
 $('#pmGd').onclick=()=>{if(rcGuide)return gStop();gStart()};
 $('#pmTol').onclick=()=>{if(rcRun||rcCd>0)return;store.rcTol=(store.rcTol+1)%TOLS.length;save();rcUi()};
 $('#pmSpd').onclick=()=>{$('#bSpd').click();pmUi()};
-$('#pmCam').onclick=()=>{$('#bCam').click();pmUi()};
+$('#pmCam').onclick=()=>{setCam({chase:'fpv',fpv:'3d','3d':'chase'}[cs.mode]);pmUi()};
 addEventListener('resize',()=>{if(pm.on)pmDraw()});
 
 /* ---------- routing ---------- */
