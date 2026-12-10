@@ -115,7 +115,7 @@ a{color:inherit}
         <div class="osd bl" id="hud"></div>
         <div id="flash"></div><div id="toast" role="status"></div><div id="mmF" aria-hidden="true"><span>MAP</span></div><div id="rcOv" aria-live="polite"></div><div id="rcCue" aria-live="polite"></div>
         <div id="pm" aria-label="핸드폰 모드 터치 조종">
-          <div class="pmTop"><button id="pmX" aria-label="핸드폰 모드 나가기">✕</button><b id="pmT"></b><span id="pmM"></span><span class="sp"></span><span id="pmStat"></span><button id="pmAx" title="내가 맡을 축 (나머지는 자동)">4축</button><button id="pmGd" title="단계별 따라 하기">🪜</button><button id="pmTol" title="판정">쉬움</button><button id="pmSpd" title="속도">1x</button><button id="pmMap" title="작은 지도 켜기·끄기">🗺</button><button id="pmCam">FPV</button></div>
+          <div class="pmTop"><button id="pmX" aria-label="핸드폰 모드 나가기">✕</button><b id="pmT"></b><span id="pmM"></span><span class="sp"></span><span id="pmStat"></span><button id="pmFly" title="아크로 ↔ 수평 보조">아크로</button><button id="pmAx" title="내가 맡을 축 (나머지는 자동)">4축</button><button id="pmGd" title="단계별 따라 하기">🪜</button><button id="pmTol" title="판정">쉬움</button><button id="pmSpd" title="속도">1x</button><button id="pmMap" title="작은 지도 켜기·끄기">🗺</button><button id="pmCam">FPV</button></div>
           <div class="pmZ" id="pmZL"><div class="pmB"><i class="pmFt"></i><i class="pmTg"></i><i class="pmK"></i></div><span class="pmLb" id="pmLbL"></span></div>
           <div class="pmZ" id="pmZR"><div class="pmB"><i class="pmFt"></i><i class="pmTg"></i><i class="pmK"></i></div><span class="pmLb" id="pmLbR"></span></div>
           <button id="pmGo">▶ 시작</button>
@@ -277,6 +277,7 @@ a{color:inherit}
         <div class="tol"><span>판정</span><button data-tol="0" title="비슷하게만 돌면 통과 · 반응 여유 1초 · 필요한 회전의 35%면 만점 · 큰 입력 25%면 인정 · 추락 없음 · 높이 보조(기울기 보정·바닥 쿠션) · 통과 40점">쉬움</button><button data-tol="1" title="흐름 위주 · 반응 여유 0.8초 · 필요한 회전의 50%면 만점 · 큰 입력 35%면 인정 · 추락 없음 · 기울기 보정 · 통과 50점">보통</button><button data-tol="2" title="반응 여유 0.25초 · 필요한 회전의 85% · 큰 입력 70% · 보조 없음 · 바닥·장애물에 닿으면 추락 · 통과 80점">엄격</button></div>
         <div class="tol rp" id="rpRow"><span>반복</span><button data-rp="on" title="끝나면 결과를 2초 보여 주고 같은 구간을 바로 다시 시작">🔁 반복 연습</button><button data-rp="auto" title="연속 RETRY 2번이면 한 단계 느리게(1x→0.5x→0.25x), 그 속도에서 PASS 2번이면 한 단계 빠르게">자동 속도</button><button data-rp="adv" title="1x에서 PASS 3번이면 다음 STEP으로">PASS 3번→다음</button><button data-rp="cue" title="0.6초 앞 정답 스틱 변화를 미리 알려 줌 (핸드폰은 진동도)">다음 동작 예고</button></div>
         <div class="tol ax" id="axRow"><span>내 축</span></div>
+        <div class="tol ax" id="flyRow"><span>비행</span><button data-fly="acro" title="스틱 = 회전 속도, 손을 떼도 기울기 그대로 (실제 FPV)">아크로</button><button data-fly="angle" title="스틱 = 기울기, 손을 떼면 저절로 수평 (입문용, 플립·롤 안 됨)">🛟 수평 보조</button></div>
         <div class="row"><button class="go" id="rcGuideB" disabled>🪜 단계별 따라 하기</button><button id="rcGo" disabled>▶ 따라 하기 시작</button><button id="rcCalB" disabled>조종기 보정</button><button id="pmB" disabled>📱 핸드폰 모드</button></div>
         <div class="bests" id="rcBest"></div>
       </div>
@@ -1067,7 +1068,15 @@ function phys(X,u,d){_w.set(rateOf(u[2]),-rateOf(u[1]),rateOf(u[3]));const a=_w.
   _up.set(0,1,0).applyQuaternion(X.q);X.v.addScaledVector(_up,Math.max(0,u[0])*38*d);X.v.y-=G*d;X.p.addScaledVector(X.v,d)}
 // 고스트에 묶지 않고 내 스틱 그대로 자유 비행(B만).
 // 판정은 위치가 아니라 자세(고스트와 기울기·뒤집힘 차이)로 너그럽게 본다.
-function simPhys(X,u,d,assist){const want=myRates(u),k=Math.min(1,d/ACRO_TAU);X.w=X.w||[0,0,0];for(let i=0;i<3;i++)X.w[i]+=(want[i]-X.w[i])*k;
+/* 수평 보조(Angle 모드): 피치·롤 스틱 = 목표 기울기(끝까지 = ANGLE_MAX°), 손을 떼면 저절로 수평.
+   요는 아크로와 같은 회전 속도. 뒤집히는 트릭(플립·롤)은 안 되므로 처음 감 잡기용 — 최고 기록은 아크로만.
+   몸체 좌표에서 하늘 방향 U를 목표 T로 돌리는 회전 속도 = ANGLE_K × (T × U). */
+const ANGLE_MAX=40,ANGLE_K=7,_U=new V3(),_T=new V3(),_aq=new QT();
+function angleRates(X,u){_U.set(0,1,0).applyQuaternion(_aq.copy(X.q).conjugate());
+  const th=DZ(u[2])*ANGLE_MAX*D2,ph=DZ(u[3])*ANGLE_MAX*D2;_T.set(Math.sin(ph),Math.cos(th)*Math.cos(ph),-Math.sin(th)).normalize();
+  const c=_T.clone().cross(_U).multiplyScalar(ANGLE_K),lim=8;
+  return[clp(c.x,-lim,lim),myRates(u)[1],clp(c.z,-lim,lim)]}
+function simPhys(X,u,d,assist){const want=store.fly==='angle'?angleRates(X,u):myRates(u),k=Math.min(1,d/ACRO_TAU);X.w=X.w||[0,0,0];for(let i=0;i<3;i++)X.w[i]+=(want[i]-X.w[i])*k;
   _w.set(X.w[0],X.w[1],X.w[2]);const a=_w.length()*d;if(a>1e-9){_dq.setFromAxisAngle(_w.normalize(),a);X.q.multiply(_dq).normalize()}
   let thr=throttleOut(simRates,u[0]*2-1)*SIM_THRUST;_up.set(0,1,0).applyQuaternion(X.q);
   // 기울기 보정: 바로 서 있을 땐(위쪽이 하늘 쪽) 기울인 만큼 추력을 더해 높이가 덜 빠지게 (최대 1.8배), 뒤집히면 그대로
@@ -1141,7 +1150,7 @@ function rcStart(quick){if(!rcCal||!T)return;if(rp){clearTimeout(rp.tm);rp.tm=0}
   rcSaved={loop,spd};loop=false;playing=false;t=0;hold=0;update();myReset();
   rcCd=quick===true?1:3;stopVoice();rcUi();$('#rcOv').classList.add('on');$('#rcOv').innerHTML=`<div class="cd">${Math.ceil(rcCd)}</div>`}
 $('#rcGo').onclick=()=>rcStart();
-function rcBegin(){rcCd=0;myReset();rcRun={mode,i0,i1,n:i1-i0+1,user:new Array(i1-i0+1).fill(null),path:new Array(i1-i0+1).fill(null),crashAt:-1,tol:TOLS[store.rcTol],spd,axs:store.axs};
+function rcBegin(){rcCd=0;myReset();rcRun={mode,i0,i1,n:i1-i0+1,user:new Array(i1-i0+1).fill(null),path:new Array(i1-i0+1).fill(null),crashAt:-1,tol:TOLS[store.rcTol],spd,axs:store.axs,fly:store.fly};
   t=0;playing=true;lastKey='';$('#rcOv').innerHTML='<div class="live">● REC — 영상과 같이 스틱을 움직이세요</div>';rcUi()}
 function rcTick(dt){rcPoll();gReadyTick(dt);
   if(rcCd>0){const before=Math.ceil(rcCd);rcCd-=dt;const now=Math.ceil(rcCd);if(rcCd<=0)rcBegin();else if(now!==before)$('#rcOv').innerHTML=`<div class="cd">${now}</div>`}
@@ -1206,13 +1215,13 @@ function rcFinish(){const R=rcRun;rcRun=null;loop=rcSaved.loop;spd=R.spd;
   const pass=total>=P&&(typeof R.mode==='number'||(R.tol.step?res.every(r=>r.score>=P-R.tol.step):true)&&!res.some(r=>r.noRot));
   const RS2=rcStore(),rec=RS2[T.id]=RS2[T.id]||{};
   // 최고 기록은 1x에서만 (느린 속도는 연습)
-  if(R.spd===1&&!R.axs){for(const r of res){const key='s'+r.k;if(rec[key]==null||r.score>rec[key])rec[key]=r.score}if(typeof R.mode!=='number'&&(rec.all==null||total>rec.all))rec.all=total;save()}
+  if(R.spd===1&&!R.axs&&R.fly!=='angle'){for(const r of res){const key='s'+r.k;if(rec[key]==null||r.score>rec[key])rec[key]=r.score}if(typeof R.mode!=='number'&&(rec.all==null||total>rec.all))rec.all=total;save()}
   const rpA=!rcGuide&&store.rp.on?rpAfter(R,total,pass):null;
   const tips=[];for(const r of res)for(const m of r.miss.slice(0,2)){const nm=AXN[m.ax],dir=m.ax===0?(m.sg>0?'펀치(올림)':'컷(내림)'):AXD[m.ax][m.sg>0?1:0];
     tips.push(`STEP ${r.k} · ${nm} ${dir}: 정답 ${Math.round(m.pk*100)}% → 내 입력 ${Math.round(Math.max(0,m.best)*100)}%`)}
   const lines=res.map(r=>`<li>STEP ${r.k} — ${T.steps[r.k-1].t} <b style="float:right;color:${r.score>=P?'var(--lm)':'var(--rd)'}">${r.score}</b><br><small style="color:var(--mu)">스틱 ${r.stick} · 회전량 ${r.path}${r.rot?` (${r.rot.ax} 정답 ${r.rot.g}° → 내 ${r.rot.m}°)`:''}</small></li>`).join('')+(R.crashAt>=0?'<li style="color:var(--rd)">💥 비행 중 추락 — 추락 뒤 구간은 회전량 0점</li>':'');
   $('#rcOv').innerHTML=`<div class="res${pass?'':' bad'}"><h3>${pass?'PASS':'RETRY'}</h3>
-    <div class="sc">${total}점 · 기준 ${P}점 (${R.tol.n})${R.spd<1?` · 속도 ${R.spd}x — 최고 기록은 1x만`:''}${R.axs?` · 내 축 ${AXS[R.axs].n}(나머지 자동) — 기록은 4축만`:''}</div>
+    <div class="sc">${total}점 · 기준 ${P}점 (${R.tol.n})${R.spd<1?` · 속도 ${R.spd}x — 최고 기록은 1x만`:''}${R.axs?` · 내 축 ${AXS[R.axs].n}(나머지 자동) — 기록은 4축만`:''}${R.fly==='angle'?' · 🛟 수평 보조 — 기록은 아크로만':''}</div>
     <ul>${lines}</ul>${pass&&R.spd===1&&typeof R.mode!=='number'&&!store.m[T.id]?'<p style="margin:10px 0 0;color:var(--lm);font-size:13px">전체 PASS! 습득 화면에서 이 기술을 마스터로 표시할 수 있어요.</p>':''}${tips.length?`<ul>${tips.slice(0,4).map(x=>`<li>⚠ ${x}</li>`).join('')}</ul>`:''}
     ${rcGuide?gResultRow(pass):rpA?rpFoot(rpA,R):'<div class="row"><button class="go" id="rcAgain">다시 하기</button><button id="rcClose">닫기</button></div>'}</div>`;
   if(rcGuide)gResultWire(pass);
@@ -1255,7 +1264,7 @@ function gResultRow(pass){const g=rcGuide,last=g.i>=g.list.length-1,it=g.list[g.
   const slow=it.m!=='all'&&it.sp>.25&&g.fails>=1;
   return `${gLadder()}<div class="row"><button class="go" id="gRetry">다시 하기</button>${slow?'<button id="gSlow">0.25x로 연습</button>':''}<button id="gSkip">건너뛰기</button><button id="gStop2">그만</button></div>`}
 function gResultWire(pass){const g=rcGuide,last=g.i>=g.list.length-1;
-  if(pass&&last){const RS2=rcStore(),rec=RS2[T.id]=RS2[T.id]||{};if(!store.axs)rec.course=true;save();const d=$('#gDone');if(d)d.onclick=gStop;const sp0=g.spd0;rcGuide=null;spd=sp0;$('#bSpd').textContent=spd+'x';rcBests();return}
+  if(pass&&last){const RS2=rcStore(),rec=RS2[T.id]=RS2[T.id]||{};if(!store.axs&&store.fly!=='angle')rec.course=true;save();const d=$('#gDone');if(d)d.onclick=gStop;const sp0=g.spd0;rcGuide=null;spd=sp0;$('#bSpd').textContent=spd+'x';rcBests();return}
   const st=$('#gStop2');if(st)st.onclick=gStop;
   if(pass){g.fails=0;const nx=()=>{g.i++;gGo()};$('#gNext').onclick=nx;
     let n=3;g.tm=setTimeout(function tick(){n--;const a=$('#gAuto');if(!rcGuide||!a)return;if(n<=0)return nx();a.textContent=`${n}초 뒤 다음: ${gName(g.list[g.i+1])}`;g.tm=setTimeout(tick,1000)},1000)}
@@ -1299,6 +1308,10 @@ function axSet(i){store.axs=i;save();rcUi();axRow()}
 function axRow(){const el=$('#axRow');if(!el)return;el.innerHTML='<span>내 축</span>'+AXS.map((a,i)=>`<button data-ax="${i}" class="${i===store.axs?'on':''}" title="${i?'나머지 축은 정답 스틱이 자동으로':'4축 모두 내가'}">${i?'🤖 ':''}${a.n}</button>`).join('');
   el.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(rcRun||rcCd>0)return;axSet(+b.dataset.ax)})}
 axRow();
+store.fly=store.fly==='angle'?'angle':'acro';
+function flySet(m){if(rcRun||rcCd>0)return;store.fly=m;save();flyRow();rcUi();toast(m==='angle'?'🛟 수평 보조 — 손을 떼면 저절로 수평이 돼요 (플립·롤은 안 됨, 기록은 아크로만)':'아크로 — 실제 FPV처럼 손을 떼도 기울기 그대로')}
+function flyRow(){document.querySelectorAll('#flyRow [data-fly]').forEach(b=>{b.classList.toggle('on',b.dataset.fly===store.fly);b.onclick=()=>flySet(b.dataset.fly)})}
+flyRow();
 /* 다음 동작 예고: 0.6초(실제 시간) 앞 정답 스틱이 크게 바뀌면 "곧 ○손 ▲ 피치 앞으로"를 띄우고, 그 순간이 오면 "지금!".
    내 축만 알려 줌. 핸드폰 모드는 새 예고마다 짧은 진동(안드로이드). 터치 스틱에는 0.6초 뒤 정답을 점선 네모로. */
 function cueAhead(){return Math.max(2,Math.round(.6*FPS*(rcRun?rcRun.spd:spd)))}
@@ -1386,7 +1399,7 @@ function pmUi(){if(!pm.on||!T)return;
   const ms=['all',...T.steps.map((_,k)=>k+1)];
   $('#pmM').innerHTML=ms.map(m=>`<button data-m="${m}" class="${String(m)===String(mode)?'on':''}">${m==='all'?'전체':'S'+m}</button>`).join('');
   $('#pmM').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(rcGuide)gStop();setMode(b.dataset.m==='all'?'all':+b.dataset.m)});
-  $('#pmSpd').textContent=spd+'x';$('#pmCam').textContent='📷 '+CAM_N[cs.mode];$('#pmTol').textContent=TOLS[store.rcTol].n;$('#pmAx').textContent=store.axs?'🤖 '+AXS[store.axs].n:'4축';$('#pmAx').classList.toggle('on',!!store.axs);
+  $('#pmSpd').textContent=spd+'x';$('#pmCam').textContent='📷 '+CAM_N[cs.mode];$('#pmTol').textContent=TOLS[store.rcTol].n;$('#pmFly').textContent=store.fly==='angle'?'🛟 수평':'아크로';$('#pmFly').classList.toggle('on',store.fly==='angle');$('#pmAx').textContent=store.axs?'🤖 '+AXS[store.axs].n:'4축';$('#pmAx').classList.toggle('on',!!store.axs);
   $('#pmLbL').textContent=store.mode===2?'THR(그대로) / YAW':'PITCH / YAW';$('#pmLbR').textContent=store.mode===2?'PITCH / ROLL':'THR(그대로) / ROLL';
   const busy=!!rcRun||rcCd>0||!!rcReady||!!rcGuide||!!(rp&&rp.tm);$('#pm').classList.toggle('busy',busy);$('#pm').classList.toggle('rs',!!$('#rcOv .res'));
   $('#pmGo').textContent=busy?'⏸ 멈춤':(typeof mode==='number'?`▶ STEP ${mode} 시작`:'▶ 전체 시작')+(store.rp.on?' · 🔁':'');
@@ -1412,6 +1425,7 @@ for(const g of['gesturestart','gesturechange','gestureend'])document.addEventLis
 document.addEventListener('dblclick',e=>{if(pm.on)e.preventDefault()},{passive:false});
 $('#pmB').onclick=pmEnter;$('#pmX').onclick=pmExit;$('#pmRotX').onclick=pmExit;
 $('#pmGo').onclick=()=>{if($('#pm').classList.contains('busy'))return rpStop();rcStart()};
+$('#pmFly').onclick=()=>flySet(store.fly==='angle'?'acro':'angle');
 $('#pmAx').onclick=()=>{if(rcRun||rcCd>0)return;axSet({0:1,1:2,2:3,3:4,4:5,5:6,6:0}[store.axs])};
 $('#pmGd').onclick=()=>{if(rcGuide)return gStop();gStart()};
 $('#pmTol').onclick=()=>{if(rcRun||rcCd>0)return;store.rcTol=(store.rcTol+1)%TOLS.length;save();rcUi()};
