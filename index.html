@@ -113,11 +113,11 @@ a{color:inherit}
         <div class="osd tl" id="camlbl">CAM_3D</div><div class="osd tr">REC</div>
         <div id="tags"></div><div id="cc"></div>
         <div class="osd bl" id="hud"></div>
-        <div id="flash"></div><div id="toast" role="status"></div><div id="rcOv" aria-live="polite"></div>
+        <div id="flash"></div><div id="toast" role="status"></div><div id="rcOv" aria-live="polite"></div><div id="rcCue" aria-live="polite"></div>
         <div id="pm" aria-label="핸드폰 모드 터치 조종">
-          <div class="pmTop"><button id="pmX" aria-label="핸드폰 모드 나가기">✕</button><b id="pmT"></b><span id="pmM"></span><span class="sp"></span><span id="pmStat"></span><button id="pmGd" title="단계별 따라 하기">🪜</button><button id="pmTol" title="판정">쉬움</button><button id="pmSpd" title="속도">1x</button><button id="pmCam">FPV</button></div>
-          <div class="pmZ" id="pmZL"><div class="pmB"><i class="pmTg"></i><i class="pmK"></i></div><span class="pmLb" id="pmLbL"></span></div>
-          <div class="pmZ" id="pmZR"><div class="pmB"><i class="pmTg"></i><i class="pmK"></i></div><span class="pmLb" id="pmLbR"></span></div>
+          <div class="pmTop"><button id="pmX" aria-label="핸드폰 모드 나가기">✕</button><b id="pmT"></b><span id="pmM"></span><span class="sp"></span><span id="pmStat"></span><button id="pmAx" title="내가 맡을 축 (나머지는 자동)">4축</button><button id="pmGd" title="단계별 따라 하기">🪜</button><button id="pmTol" title="판정">쉬움</button><button id="pmSpd" title="속도">1x</button><button id="pmCam">FPV</button></div>
+          <div class="pmZ" id="pmZL"><div class="pmB"><i class="pmFt"></i><i class="pmTg"></i><i class="pmK"></i></div><span class="pmLb" id="pmLbL"></span></div>
+          <div class="pmZ" id="pmZR"><div class="pmB"><i class="pmFt"></i><i class="pmTg"></i><i class="pmK"></i></div><span class="pmLb" id="pmLbR"></span></div>
           <button id="pmGo">▶ 시작</button>
         </div>
       </div>
@@ -219,6 +219,16 @@ a{color:inherit}
       .pmTop button.on{background:var(--lm);color:#111;border-color:var(--lm)}
       #pmM{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;min-width:0}
       #pmStat{font:700 11px var(--mono);color:#d6d9cc;white-space:nowrap}
+      @media(max-width:760px){.pmTop b,#pmStat{display:none}}
+      .pmFt{position:absolute;left:0;top:0;display:block;width:22px;height:22px;margin:-11px 0 0 -11px;border:2px dashed var(--lm);opacity:0;transition:opacity .15s}
+      .pmFt.on{opacity:.9}
+      .pmK.auto{background:rgba(227,240,76,.18);border-color:rgba(227,240,76,.6);border-style:dashed}
+      #rcCue{position:absolute;left:50%;top:48px;transform:translateX(-50%);z-index:7;pointer-events:none;display:none;white-space:nowrap;font:700 17px/1.2 'Pretendard',sans-serif;background:rgba(10,11,8,.86);border:2px solid var(--lm);color:var(--lm);padding:7px 14px}
+      #rcCue.on{display:block}#rcCue small{color:#a9ad9c;font-weight:600;margin-right:6px}
+      #rcCue.now{background:var(--lm);color:#111}#rcCue.now small{color:#333}
+      body.pm-on #rcCue{top:132px}
+      body.pm-on #toast{top:64%}
+      .rc .tol.ax{flex-wrap:wrap}.rc .tol.ax button.on{background:var(--lm);color:#111}
       .pmZ{pointer-events:auto;position:absolute;top:50px;bottom:0;width:38%;touch-action:none}
       #pmZL{left:0}#pmZR{right:0}
       .pmB{position:absolute;border:2px solid rgba(227,240,76,.5);border-radius:50%;background:rgba(0,0,0,.28)}
@@ -263,7 +273,8 @@ a{color:inherit}
         <div class="sh">🎮 조종기로 따라 하기<span class="st2" id="rcSt">조종기 없음</span></div>
         <p id="rcTip">조종기를 USB로 연결하고 아무 스틱이나 움직이세요. 3초 카운트다운 뒤 영상과 같은 타이밍으로 스틱을 움직이면, 내 입력(하늘색)과 정답(라임)을 비교해 PASS를 줍니다.</p>
         <div class="tol"><span>판정</span><button data-tol="0" title="비슷하게만 돌면 통과 · 반응 여유 1초 · 필요한 회전의 35%면 만점 · 큰 입력 25%면 인정 · 추락 없음 · 높이 보조(기울기 보정·바닥 쿠션) · 통과 40점">쉬움</button><button data-tol="1" title="흐름 위주 · 반응 여유 0.8초 · 필요한 회전의 50%면 만점 · 큰 입력 35%면 인정 · 추락 없음 · 기울기 보정 · 통과 50점">보통</button><button data-tol="2" title="반응 여유 0.25초 · 필요한 회전의 85% · 큰 입력 70% · 보조 없음 · 바닥·장애물에 닿으면 추락 · 통과 80점">엄격</button></div>
-        <div class="tol rp" id="rpRow"><span>반복</span><button data-rp="on" title="끝나면 결과를 2초 보여 주고 같은 구간을 바로 다시 시작">🔁 반복 연습</button><button data-rp="auto" title="연속 RETRY 2번이면 한 단계 느리게(1x→0.5x→0.25x), 그 속도에서 PASS 2번이면 한 단계 빠르게">자동 속도</button><button data-rp="adv" title="1x에서 PASS 3번이면 다음 STEP으로">PASS 3번→다음</button></div>
+        <div class="tol rp" id="rpRow"><span>반복</span><button data-rp="on" title="끝나면 결과를 2초 보여 주고 같은 구간을 바로 다시 시작">🔁 반복 연습</button><button data-rp="auto" title="연속 RETRY 2번이면 한 단계 느리게(1x→0.5x→0.25x), 그 속도에서 PASS 2번이면 한 단계 빠르게">자동 속도</button><button data-rp="adv" title="1x에서 PASS 3번이면 다음 STEP으로">PASS 3번→다음</button><button data-rp="cue" title="0.6초 앞 정답 스틱 변화를 미리 알려 줌 (핸드폰은 진동도)">다음 동작 예고</button></div>
+        <div class="tol ax" id="axRow"><span>내 축</span></div>
         <div class="row"><button class="go" id="rcGuideB" disabled>🪜 단계별 따라 하기</button><button id="rcGo" disabled>▶ 따라 하기 시작</button><button id="rcCalB" disabled>조종기 보정</button><button id="pmB" disabled>📱 핸드폰 모드</button></div>
         <div class="bests" id="rcBest"></div>
       </div>
@@ -1096,14 +1107,15 @@ function rcStart(quick){if(!rcCal||!T)return;if(rp){clearTimeout(rp.tm);rp.tm=0}
   rcSaved={loop,spd};loop=false;playing=false;t=0;hold=0;update();myReset();
   rcCd=quick===true?1:3;stopVoice();rcUi();$('#rcOv').classList.add('on');$('#rcOv').innerHTML=`<div class="cd">${Math.ceil(rcCd)}</div>`}
 $('#rcGo').onclick=()=>rcStart();
-function rcBegin(){rcCd=0;myReset();rcRun={mode,i0,i1,n:i1-i0+1,user:new Array(i1-i0+1).fill(null),path:new Array(i1-i0+1).fill(null),crashAt:-1,tol:TOLS[store.rcTol],spd};
+function rcBegin(){rcCd=0;myReset();rcRun={mode,i0,i1,n:i1-i0+1,user:new Array(i1-i0+1).fill(null),path:new Array(i1-i0+1).fill(null),crashAt:-1,tol:TOLS[store.rcTol],spd,axs:store.axs};
   t=0;playing=true;lastKey='';$('#rcOv').innerHTML='<div class="live">● REC — 영상과 같이 스틱을 움직이세요</div>';rcUi()}
 function rcTick(dt){rcPoll();gReadyTick(dt);
   if(rcCd>0){const before=Math.ceil(rcCd);rcCd-=dt;const now=Math.ceil(rcCd);if(rcCd<=0)rcBegin();else if(now!==before)$('#rcOv').innerHTML=`<div class="cd">${now}</div>`}
-  if(rcRun&&rcUser){const k=Math.min(rcRun.n-1,Math.floor(t*FPS));if(k>=0)rcRun.user[k]=rcUser.slice();
-    if(playing){const was=myD.crashed;myStep(dt*rcRun.spd,rcUser,Math.min(i1,i0+Math.max(0,k)),rcRun.tol);if(myD.crashed&&!was){rcRun.crashAt=k;const lv=$('#rcOv .live');if(lv){lv.textContent='💥 추락 — 고스트를 끝까지 보세요';lv.style.color='var(--rd)'}}}}
+  if(rcRun&&rcUser){const k=Math.min(rcRun.n-1,Math.floor(t*FPS));if(k>=0)rcRun.user[k]=rcEff(rcUser,i0+k);
+    if(playing){const was=myD.crashed;myStep(dt*rcRun.spd,rcEff(rcUser,i0+Math.max(0,k)),Math.min(i1,i0+Math.max(0,k)),rcRun.tol);if(myD.crashed&&!was){rcRun.crashAt=k;const lv=$('#rcOv .live');if(lv){lv.textContent='💥 추락 — 고스트를 끝까지 보세요';lv.style.color='var(--rd)'}}}}
   if(rcRun&&!playing&&t>=dur)rcFinish();
   if(pm.on)pmDraw();
+  cueTick();
   if(rcUser&&src&&$('#tr').classList.contains('on')){if(!playing)sticks(Math.min(i1,i0+Math.floor(t*FPS)));rcDrawUser()}}
 // 빈 칸(화면이 느려 건너뛴 프레임)은 앞 값으로
 function rcFill(a){let last=null;for(let i=0;i<a.length;i++){if(a[i])last=a[i];else a[i]=last}let nx=null;for(let i=a.length-1;i>=0;i--){if(a[i])nx=a[i];else a[i]=nx}return a}
@@ -1160,13 +1172,13 @@ function rcFinish(){const R=rcRun;rcRun=null;loop=rcSaved.loop;spd=R.spd;
   const pass=total>=P&&(typeof R.mode==='number'||(R.tol.step?res.every(r=>r.score>=P-R.tol.step):true)&&!res.some(r=>r.noRot));
   const RS2=rcStore(),rec=RS2[T.id]=RS2[T.id]||{};
   // 최고 기록은 1x에서만 (느린 속도는 연습)
-  if(R.spd===1){for(const r of res){const key='s'+r.k;if(rec[key]==null||r.score>rec[key])rec[key]=r.score}if(typeof R.mode!=='number'&&(rec.all==null||total>rec.all))rec.all=total;save()}
+  if(R.spd===1&&!R.axs){for(const r of res){const key='s'+r.k;if(rec[key]==null||r.score>rec[key])rec[key]=r.score}if(typeof R.mode!=='number'&&(rec.all==null||total>rec.all))rec.all=total;save()}
   const rpA=!rcGuide&&store.rp.on?rpAfter(R,total,pass):null;
   const tips=[];for(const r of res)for(const m of r.miss.slice(0,2)){const nm=AXN[m.ax],dir=m.ax===0?(m.sg>0?'펀치(올림)':'컷(내림)'):AXD[m.ax][m.sg>0?1:0];
     tips.push(`STEP ${r.k} · ${nm} ${dir}: 정답 ${Math.round(m.pk*100)}% → 내 입력 ${Math.round(Math.max(0,m.best)*100)}%`)}
   const lines=res.map(r=>`<li>STEP ${r.k} — ${T.steps[r.k-1].t} <b style="float:right;color:${r.score>=P?'var(--lm)':'var(--rd)'}">${r.score}</b><br><small style="color:var(--mu)">스틱 ${r.stick} · 회전량 ${r.path}${r.rot?` (${r.rot.ax} 정답 ${r.rot.g}° → 내 ${r.rot.m}°)`:''}</small></li>`).join('')+(R.crashAt>=0?'<li style="color:var(--rd)">💥 비행 중 추락 — 추락 뒤 구간은 회전량 0점</li>':'');
   $('#rcOv').innerHTML=`<div class="res${pass?'':' bad'}"><h3>${pass?'PASS':'RETRY'}</h3>
-    <div class="sc">${total}점 · 기준 ${P}점 (${R.tol.n})${R.spd<1?` · 속도 ${R.spd}x — 최고 기록은 1x만`:''}</div>
+    <div class="sc">${total}점 · 기준 ${P}점 (${R.tol.n})${R.spd<1?` · 속도 ${R.spd}x — 최고 기록은 1x만`:''}${R.axs?` · 내 축 ${AXS[R.axs].n}(나머지 자동) — 기록은 4축만`:''}</div>
     <ul>${lines}</ul>${pass&&R.spd===1&&typeof R.mode!=='number'&&!store.m[T.id]?'<p style="margin:10px 0 0;color:var(--lm);font-size:13px">전체 PASS! 습득 화면에서 이 기술을 마스터로 표시할 수 있어요.</p>':''}${tips.length?`<ul>${tips.slice(0,4).map(x=>`<li>⚠ ${x}</li>`).join('')}</ul>`:''}
     ${rcGuide?gResultRow(pass):rpA?rpFoot(rpA,R):'<div class="row"><button class="go" id="rcAgain">다시 하기</button><button id="rcClose">닫기</button></div>'}</div>`;
   if(rcGuide)gResultWire(pass);
@@ -1209,7 +1221,7 @@ function gResultRow(pass){const g=rcGuide,last=g.i>=g.list.length-1,it=g.list[g.
   const slow=it.m!=='all'&&it.sp>.25&&g.fails>=1;
   return `${gLadder()}<div class="row"><button class="go" id="gRetry">다시 하기</button>${slow?'<button id="gSlow">0.25x로 연습</button>':''}<button id="gSkip">건너뛰기</button><button id="gStop2">그만</button></div>`}
 function gResultWire(pass){const g=rcGuide,last=g.i>=g.list.length-1;
-  if(pass&&last){const RS2=rcStore(),rec=RS2[T.id]=RS2[T.id]||{};rec.course=true;save();const d=$('#gDone');if(d)d.onclick=gStop;const sp0=g.spd0;rcGuide=null;spd=sp0;$('#bSpd').textContent=spd+'x';rcBests();return}
+  if(pass&&last){const RS2=rcStore(),rec=RS2[T.id]=RS2[T.id]||{};if(!store.axs)rec.course=true;save();const d=$('#gDone');if(d)d.onclick=gStop;const sp0=g.spd0;rcGuide=null;spd=sp0;$('#bSpd').textContent=spd+'x';rcBests();return}
   const st=$('#gStop2');if(st)st.onclick=gStop;
   if(pass){g.fails=0;const nx=()=>{g.i++;gGo()};$('#gNext').onclick=nx;
     let n=3;g.tm=setTimeout(function tick(){n--;const a=$('#gAuto');if(!rcGuide||!a)return;if(n<=0)return nx();a.textContent=`${n}초 뒤 다음: ${gName(g.list[g.i+1])}`;g.tm=setTimeout(tick,1000)},1000)}
@@ -1241,11 +1253,43 @@ setInterval(()=>{if(cal&&rcPad&&rcPad.axes&&cal.center){let bi=-1,bd=0;rcPad.axe
   $('#rcCalA').textContent=bi>=0&&Math.abs(bd)>=.3?`축 ${bi} 움직임 ${bd>0?'+':''}${bd.toFixed(2)}`:''}
   if(cal&&rcPad&&!$('#tr').classList.contains('on'))rcPoll()},120);
 
+/* 축 나눠 연습: 내가 맡을 축만 내 스틱, 나머지는 정답 스틱이 자동으로.
+   st 순서 = [스로틀, 요, 피치, 롤]. 익숙해지면 축 늘리기(롤만 → 롤+피치 → 요 빼고 → 4축). 최고 기록·코스 완료는 4축일 때만. */
+const AXS=[{n:'4축 전부',m:[1,1,1,1]},{n:'롤만',m:[0,0,0,1]},{n:'롤+피치',m:[0,0,1,1]},{n:'요 빼고',m:[1,0,1,1]},{n:'피치만',m:[0,0,1,0]},{n:'스로틀만',m:[1,0,0,0]},{n:'스로틀+피치',m:[1,0,1,0]}];
+const AX_UP={1:2,2:3,3:0,4:6,5:6,6:3};
+store.axs=+store.axs||0;if(!AXS[store.axs])store.axs=0;
+function rcEff(u,k){const m=AXS[store.axs].m;if(!u||!src||m.every(Boolean))return u&&u.slice();const tg=src[Math.min(i1,Math.max(i0,k))].st;return u.map((v,i)=>m[i]?v:tg[i])}
+// 터치 칸 한쪽이 전부 자동인지 (Mode 2: 왼쪽 = 스로틀·요, 오른쪽 = 피치·롤)
+function axSideAuto(s){const m=AXS[store.axs].m,L=store.mode===2?[0,1]:[1,2],Rr=store.mode===2?[2,3]:[0,3];return (s==='L'?L:Rr).every(i=>!m[i])}
+function axSet(i){store.axs=i;save();rcUi();axRow()}
+function axRow(){const el=$('#axRow');if(!el)return;el.innerHTML='<span>내 축</span>'+AXS.map((a,i)=>`<button data-ax="${i}" class="${i===store.axs?'on':''}" title="${i?'나머지 축은 정답 스틱이 자동으로':'4축 모두 내가'}">${i?'🤖 ':''}${a.n}</button>`).join('');
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(rcRun||rcCd>0)return;axSet(+b.dataset.ax)})}
+axRow();
+/* 다음 동작 예고: 0.6초(실제 시간) 앞 정답 스틱이 크게 바뀌면 "곧 ○손 ▲ 피치 앞으로"를 띄우고, 그 순간이 오면 "지금!".
+   내 축만 알려 줌. 핸드폰 모드는 새 예고마다 짧은 진동(안드로이드). 터치 스틱에는 0.6초 뒤 정답을 점선 네모로. */
+function cueAhead(){return Math.max(2,Math.round(.6*FPS*(rcRun?rcRun.spd:spd)))}
+const CUE_N=[['스로틀','▼ 컷','▲ 펀치'],['요','◀ 왼쪽','오른쪽 ▶'],['피치','▼ 뒤로','▲ 앞으로'],['롤','◀ 왼쪽','오른쪽 ▶']];
+function cueHand(a){return store.mode===2?(a<2?'왼손':'오른손'):(a===1||a===2?'왼손':'오른손')}
+function cueFind(k,ah){const m=AXS[store.axs].m,tg=j=>src[Math.min(i1,j)].st,c=tg(k);
+  for(let j=k+1;j<=Math.min(i1,k+ah);j++){const f=tg(j);
+    for(let a=0;a<4;a++){if(!m[a])continue;
+      if(a===0){const d=f[0]-c[0];if(Math.abs(d)>.3)return{a,sg:d>0?1:0,j}}
+      else if(Math.abs(f[a])>.45&&(Math.abs(c[a])<.25||Math.sign(f[a])!==Math.sign(c[a])))return{a,sg:f[a]>0?1:0,j}}}
+  return null}
+let cueKey='',cueHold=0;
+function cueTick(){const el=$('#rcCue');if(!el)return;
+  if(!rcRun||!store.rp.cue||!src||!playing){if(el.className){el.className='';el.innerHTML=''}cueKey='';return}
+  const k=i0+Math.max(0,Math.floor(t*FPS)),c=cueFind(k,cueAhead());
+  if(c){const key=c.a+':'+c.sg,now=c.j-k<=Math.max(2,cueAhead()*.25);
+    el.innerHTML=`<small>${now?'지금!':'곧'}</small>${cueHand(c.a)} ${CUE_N[c.a][0]} ${CUE_N[c.a][1+c.sg]}`;el.className='on'+(now?' now':'');
+    if(key!==cueKey){cueKey=key;if(pm.on&&navigator.vibrate)try{navigator.vibrate(25)}catch(_){}}cueHold=.35}
+  else if(cueHold>0){cueHold-=1/60}else if(el.className){el.className='';el.innerHTML='';cueKey=''}}
+
 /* 🔁 반복 연습:
    끝나면 결과를 2초 보여 주고 같은 구간을 바로 다시(카운트다운 1초). 멈출 때까지 계속, 시도·PASS·최고·최근 8번 막대.
    자동 속도: 연속 RETRY 2번이면 한 단계 느리게(1→0.5→0.25x), 그 속도에서 PASS 2번이면 한 단계 빠르게. 최고 기록은 지금처럼 1x만.
    PASS 3번→다음(끄면 같은 구간만): 1x PASS 3번이면 다음 STEP, 마지막 STEP 다음은 전체. 단계별 따라 하기(🪜)는 따로 돎. */
-store.rp=Object.assign({on:true,auto:true,adv:false},store.rp||{});
+store.rp=Object.assign({on:true,auto:true,adv:false,cue:true},store.rp||{});
 let rp=null;const RP_SP=[1,.5,.25],RP_WAIT=2;
 function rpReset(){if(rp)clearTimeout(rp.tm);rp=null}
 function rpStat(){return rp&&rp.n?`시도 ${rp.n} · PASS ${rp.pass} · 최고 ${rp.best}`:''}
@@ -1259,16 +1303,18 @@ function rpAfter(R,total,pass){const key=T.id+'|'+R.mode;
     else if(pass&&rp.p>=2&&i>0){spd=RP_SP[i-1];rp.p=0;msg=`PASS 2번 — ${spd}x로 올림`}
     $('#bSpd').textContent=spd+'x'}
   if(store.rp.adv&&rp.p1>=3&&R.mode!=='all'){adv=true;msg=`1x PASS 3번 — 다음: ${typeof R.mode==='number'&&R.mode<T.steps.length?'STEP '+(R.mode+1):'전체'}`}
-  return{msg,adv,num:typeof R.mode==='number'}}
+  const up=pass&&R.axs?AX_UP[R.axs]:null;
+  return{msg,adv,num:typeof R.mode==='number',up}}
 function rpFoot(a){const wait=a.adv?3:RP_WAIT;
   return `<div class="rpS"><span>${rpStat()}</span><span class="bars">${rp.hist.map(h=>`<i class="${h.p?'p':''}" style="height:${Math.max(10,h.s)}%"></i>`).join('')}</span></div>
     ${a.msg?`<p class="rpM">${a.msg}</p>`:''}<div class="rpT" style="--d:${wait}s"><i></i></div>
-    <div class="row"><button class="go" id="rpNow">${a.adv?'다음 ▶':'지금 다시'}</button>${a.num&&!a.adv?'<button id="rpNx">다음 STEP ▶</button>':''}<button id="rpStop">⏸ 멈춤</button></div>`}
+    <div class="row">${a.up!=null?`<button class="go" id="rpUp">축 늘리기: ${AXS[a.up].n} ▶</button>`:''}<button class="${a.up!=null?'':'go'}" id="rpNow">${a.adv?'다음 ▶':'지금 다시'}</button>${a.num&&!a.adv?'<button id="rpNx">다음 STEP ▶</button>':''}<button id="rpStop">⏸ 멈춤</button></div>`}
 function rpNext(){setMode(typeof mode==='number'&&mode<T.steps.length?mode+1:'all');rcStart(true)}
 function rpWire(a){const go=()=>{if(!rp)return;rp.tm=0;a.adv?rpNext():rcStart(true)};
   rp.tm=setTimeout(go,(a.adv?3:RP_WAIT)*1000);
   $('#rpNow').onclick=()=>{clearTimeout(rp.tm);go()};
   const nx=$('#rpNx');if(nx)nx.onclick=()=>{clearTimeout(rp.tm);rpNext()};
+  const ub=$('#rpUp');if(ub)ub.onclick=()=>{clearTimeout(rp.tm);rp.tm=0;axSet(a.up);rcStart(true)};
   $('#rpStop').onclick=rpStop}
 function rpStop(){if(rcGuide)return gStop();const keep=rp;if(keep){clearTimeout(keep.tm);keep.tm=0}rcCancel();rp=keep;myHide();rcUi()}
 document.querySelectorAll('#rpRow [data-rp]').forEach(b=>b.onclick=()=>{const k=b.dataset.rp;store.rp[k]=!store.rp[k];save();rcUi()});
@@ -1292,18 +1338,21 @@ for(const s of['L','R']){const z=$('#pmZ'+s);
   z.addEventListener('pointermove',e=>{const c=pm.t[s];if(c&&c.id===e.pointerId){e.preventDefault();pmMove(s,e)}});
   const up=e=>{const c=pm.t[s];if(!c||c.id!==e.pointerId)return;pm.t[s]=null;pm.v[s][0]=0;if(s!==pmThr())pm.v[s][1]=0;pmDraw()};
   z.addEventListener('pointerup',up);z.addEventListener('pointercancel',up);z.addEventListener('contextmenu',e=>e.preventDefault())}
-function pmDraw(){if(!pm.on)return;const R=pmR(),cur=src?src[Math.min(i1,i0+Math.max(0,Math.floor(t*FPS)))]:null,tg=cur?stickXY(cur.st):null;
+function pmDraw(){if(!pm.on)return;const R=pmR(),kk=i0+Math.max(0,Math.floor(t*FPS)),cur=src?src[Math.min(i1,kk)]:null,tg=cur?stickXY(cur.st):null;
+  const eff=rcRun&&rcUser&&src?stickXY(rcEff(rcUser,kk)):null,ft=rcRun&&store.rp.cue&&src?stickXY(src[Math.min(i1,kk+cueAhead())].st):null;
   for(const s of['L','R']){const z=$('#pmZ'+s),b=z.firstElementChild,k=b.querySelector('.pmK'),g=b.querySelector('.pmTg'),c=pm.t[s];
     const cx=c?c.cx:z.clientWidth/2,cy=c?c.cy:z.clientHeight-R-30;
     b.style.left=(cx-R)+'px';b.style.top=(cy-R)+'px';b.style.width=b.style.height=2*R+'px';
-    const v=pm.v[s];k.style.transform=`translate(${R+v[0]*R}px,${R-v[1]*R}px)`;
+    const si=s==='L'?0:1,v=eff?eff[si]:pm.v[s];k.style.transform=`translate(${R+v[0]*R}px,${R-v[1]*R}px)`;
+    k.classList.toggle('auto',!!eff&&axSideAuto(s));
+    const f=b.querySelector('.pmFt');if(ft){const q=ft[si];f.classList.add('on');f.style.transform=`translate(${R+q[0]*R}px,${R-q[1]*R}px)`}else f.classList.remove('on');
     if(tg){const p=tg[s==='L'?0:1];g.style.display='';g.style.transform=`translate(${R+p[0]*R}px,${R-p[1]*R}px)`}else g.style.display='none'}}
 function pmUi(){if(!pm.on||!T)return;
   $('#pmT').textContent=T.en.toUpperCase();
   const ms=['all',...T.steps.map((_,k)=>k+1)];
   $('#pmM').innerHTML=ms.map(m=>`<button data-m="${m}" class="${String(m)===String(mode)?'on':''}">${m==='all'?'전체':'S'+m}</button>`).join('');
   $('#pmM').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(rcGuide)gStop();setMode(b.dataset.m==='all'?'all':+b.dataset.m)});
-  $('#pmSpd').textContent=spd+'x';$('#pmCam').textContent='📷 '+CAM_N[cs.mode];$('#pmTol').textContent=TOLS[store.rcTol].n;
+  $('#pmSpd').textContent=spd+'x';$('#pmCam').textContent='📷 '+CAM_N[cs.mode];$('#pmTol').textContent=TOLS[store.rcTol].n;$('#pmAx').textContent=store.axs?'🤖 '+AXS[store.axs].n:'4축';$('#pmAx').classList.toggle('on',!!store.axs);
   $('#pmLbL').textContent=store.mode===2?'THR(그대로) / YAW':'PITCH / YAW';$('#pmLbR').textContent=store.mode===2?'PITCH / ROLL':'THR(그대로) / ROLL';
   const busy=!!rcRun||rcCd>0||!!rcReady||!!rcGuide||!!(rp&&rp.tm);$('#pm').classList.toggle('busy',busy);$('#pm').classList.toggle('rs',!!$('#rcOv .res'));
   $('#pmGo').textContent=busy?'⏸ 멈춤':(typeof mode==='number'?`▶ STEP ${mode} 시작`:'▶ 전체 시작')+(store.rp.on?' · 🔁':'');
@@ -1329,6 +1378,7 @@ for(const g of['gesturestart','gesturechange','gestureend'])document.addEventLis
 document.addEventListener('dblclick',e=>{if(pm.on)e.preventDefault()},{passive:false});
 $('#pmB').onclick=pmEnter;$('#pmX').onclick=pmExit;$('#pmRotX').onclick=pmExit;
 $('#pmGo').onclick=()=>{if($('#pm').classList.contains('busy'))return rpStop();rcStart()};
+$('#pmAx').onclick=()=>{if(rcRun||rcCd>0)return;axSet({0:1,1:2,2:3,3:4,4:5,5:6,6:0}[store.axs])};
 $('#pmGd').onclick=()=>{if(rcGuide)return gStop();gStart()};
 $('#pmTol').onclick=()=>{if(rcRun||rcCd>0)return;store.rcTol=(store.rcTol+1)%TOLS.length;save();rcUi()};
 $('#pmSpd').onclick=()=>{$('#bSpd').click();pmUi()};
