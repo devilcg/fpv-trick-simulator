@@ -220,7 +220,7 @@ a{color:inherit}
       #pmM{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;min-width:0}
       #pmStat{font:700 11px var(--mono);color:#d6d9cc;white-space:nowrap}
       @media(max-width:760px){.pmTop b,#pmStat{display:none}}
-      .pmFt{position:absolute;left:0;top:0;display:block;width:22px;height:22px;margin:-11px 0 0 -11px;border:2px dashed var(--lm);opacity:0;transition:opacity .15s}
+      .pmFt{position:absolute;left:0;top:0;display:block;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px dashed var(--lm);opacity:0;transition:opacity .15s}
       .pmFt.on{opacity:.9}
       .pmK.auto{background:rgba(227,240,76,.18);border-color:rgba(227,240,76,.6);border-style:dashed}
       #rcCue{position:absolute;left:50%;top:48px;transform:translateX(-50%);z-index:7;pointer-events:none;display:none;white-space:nowrap;font:700 17px/1.2 'Pretendard',sans-serif;background:rgba(10,11,8,.86);border:2px solid var(--lm);color:var(--lm);padding:7px 14px}
@@ -231,14 +231,14 @@ a{color:inherit}
       #mmF span{position:absolute;left:4px;top:2px;font:700 10px var(--mono);color:var(--lm);letter-spacing:.08em;text-shadow:0 1px 2px #000}
       body.pm-on #toast{top:64%}
       .rc .tol.ax{flex-wrap:wrap}.rc .tol.ax button.on{background:var(--lm);color:#111}
-      .pmZ{pointer-events:auto;position:absolute;top:50px;bottom:0;width:38%;touch-action:none}
+      .pmZ{pointer-events:auto;position:absolute;top:50px;bottom:0;width:40%;touch-action:none}
       #pmZL{left:0}#pmZR{right:0}
       .pmB{position:absolute;border:2px solid rgba(227,240,76,.5);border-radius:50%;background:rgba(0,0,0,.28)}
       .pmB::before,.pmB::after{content:'';position:absolute;background:rgba(227,240,76,.25)}
       .pmB::before{left:50%;top:8%;bottom:8%;width:1px}.pmB::after{top:50%;left:8%;right:8%;height:1px}
       .pmK,.pmTg{position:absolute;left:0;top:0;display:block}
-      .pmK{width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(90,209,255,.5);border:2px solid #5ad1ff}
-      .pmTg{width:14px;height:14px;margin:-7px 0 0 -7px;background:var(--lm);box-shadow:0 0 0 2px rgba(0,0,0,.5)}
+      .pmK{width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(90,209,255,.5);border:2px solid #5ad1ff}
+      .pmTg{width:18px;height:18px;margin:-9px 0 0 -9px;background:var(--lm);box-shadow:0 0 0 2px rgba(0,0,0,.5)}
       .pmLb{position:absolute;bottom:max(4px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;font:700 10px var(--mono);color:#8e9381;letter-spacing:.04em}
       #pmGo{pointer-events:auto;position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);height:52px;padding:0 22px;background:var(--lm);color:#111;border:0;font:700 15px var(--mono);white-space:nowrap}
       #pm.rs #pmGo,body.pm-on #view:has(#rcOv .res) #cc{display:none}
@@ -993,7 +993,7 @@ for(const m of[mmG,mmMe]){m.visible=false;m.renderOrder=999;scene.add(m)}mmMeM.r
 function miniMap(){const el=$('#mmF'),myOn=typeof myD!=='undefined'&&myD.on;
   const show=store.mm&&cs.mode!=='3d'&&!!C&&$('#tr').classList.contains('on');
   if(!show){if(el.style.display!=='none')el.style.display='none';return}
-  const W=view.clientWidth,H=view.clientHeight,sz=Math.round(Math.min(pm.on?170:160,H*(pm.on?.36:.34))),x=W-sz-12,y=pm.on?54:H-sz-12;
+  const W=view.clientWidth,H=view.clientHeight,sz=Math.round(Math.min(pm.on?140:160,H*(pm.on?.3:.34))),x=W-sz-12,y=pm.on?54:H-sz-12;
   el.style.display='block';el.style.left=x+'px';el.style.top=y+'px';el.style.width=el.style.height=sz+'px';
   if(!C._mm){const b=new THREE.Box3();C.pts.forEach(q=>b.expandByPoint(q));const c=b.getCenter(new V3()),z=b.getSize(new V3());C._mm={c,h:Math.max(z.x,z.z)/2+3}}
   const c=C._mm.c;let h=C._mm.h;
@@ -1362,7 +1362,7 @@ const TCAL={touch:1};
 const pm={on:false,v:{L:[0,0],R:[0,0]},t:{},lock:null};
 function pmThr(){return store.mode===2?'L':'R'}
 function pmUser(){const{L,R}=pm.v;return store.mode===2?[(L[1]+1)/2,L[0],R[1],R[0]]:[(R[1]+1)/2,L[0],L[1],R[0]]}
-function pmR(){return Math.round(Math.max(48,Math.min(78,innerHeight*.18)))}
+function pmR(){return Math.round(Math.max(60,Math.min(100,innerHeight*.25)))}
 function pmMove(s,e){const z=$('#pmZ'+s),r=z.getBoundingClientRect(),R=pmR(),c=pm.t[s],v=pm.v[s];
   v[0]=clp((e.clientX-r.left-c.cx)/R,-1,1);v[1]=clp((c.cy-(e.clientY-r.top))/R,-1,1);pmDraw()}
 for(const s of['L','R']){const z=$('#pmZ'+s);
