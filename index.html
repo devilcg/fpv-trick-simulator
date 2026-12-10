@@ -114,7 +114,14 @@ a{color:inherit}
         <div id="tags"></div><div id="cc"></div>
         <div class="osd bl" id="hud"></div>
         <div id="flash"></div><div id="toast" role="status"></div><div id="rcOv" aria-live="polite"></div>
+        <div id="pm" aria-label="핸드폰 모드 터치 조종">
+          <div class="pmTop"><button id="pmX" aria-label="핸드폰 모드 나가기">✕</button><b id="pmT"></b><span id="pmM"></span><span class="sp"></span><span id="pmStat"></span><button id="pmGd" title="단계별 따라 하기">🪜</button><button id="pmTol" title="판정">쉬움</button><button id="pmSpd" title="속도">1x</button><button id="pmCam">FPV</button></div>
+          <div class="pmZ" id="pmZL"><div class="pmB"><i class="pmTg"></i><i class="pmK"></i></div><span class="pmLb" id="pmLbL"></span></div>
+          <div class="pmZ" id="pmZR"><div class="pmB"><i class="pmTg"></i><i class="pmK"></i></div><span class="pmLb" id="pmLbR"></span></div>
+          <button id="pmGo">▶ 시작</button>
+        </div>
       </div>
+      <div id="pmRot" role="dialog" aria-label="가로로 돌려 주세요"><div><div class="ic">📱</div><b>가로로 돌려 주세요</b><p>핸드폰 모드는 가로 화면에서 양손 엄지로 조종해요.<br>화면 자동 회전이 잠겨 있으면 풀어 주세요.</p><button id="pmRotX">나가기</button></div></div>
       <div class="vbtn"><span id="hint">드래그 회전 · 핀치 줌 · 더블탭 리셋</span><button id="bCC" class="on" aria-pressed="true">CC EN</button><button id="bVo" aria-pressed="false">VOICE OFF</button><button id="bCam">FPV</button></div>
     </div>
     <div class="side">
@@ -190,6 +197,57 @@ a{color:inherit}
       #rcOv .gl{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px}
       #rcOv .gl span{font:700 11px var(--mono);padding:3px 6px;border:1px solid var(--ln);color:var(--mu)}
       #rcOv .gl span.d{border-color:var(--lm);color:var(--lm)}#rcOv .gl span.c{border-color:#5ad1ff;color:#5ad1ff}
+      /* 반복 연습 결과 줄 */
+      #rcOv .rpS{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;margin-top:8px;font:700 12px var(--mono);color:#d6d9cc}
+      #rcOv .bars{display:inline-flex;align-items:flex-end;gap:2px;height:22px}
+      #rcOv .bars i{display:block;width:7px;background:var(--rd)}#rcOv .bars i.p{background:var(--lm)}
+      #rcOv .rpM{margin:6px 0 0;font-size:13px;color:#5ad1ff}
+      #rcOv .rpT{height:4px;background:#2a2e22;margin-top:10px}#rcOv .rpT i{display:block;height:100%;width:100%;background:var(--lm);animation:rpT var(--d,2s) linear forwards}
+      @keyframes rpT{to{width:0}}
+      .rc .tol.rp button.on{background:var(--lm);color:#111}
+      /* 📱 핸드폰 모드 */
+      #pm,#pmRot{display:none}
+      body.pm-on{overflow:hidden;overscroll-behavior:none}
+      body.pm-on .view{position:fixed;inset:0;z-index:80;width:100vw;height:100vh;height:100dvh;max-height:none;aspect-ratio:auto;border:0}
+      body.pm-on .view .cn,body.pm-on .view .osd,body.pm-on #tags{display:none}
+      body.pm-on #cc{top:52px;bottom:auto;max-width:56vw;font-size:13px}
+      body.pm-on #pm{display:block;position:absolute;inset:0;z-index:5;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+      .pmTop{pointer-events:auto;position:absolute;left:0;right:0;top:0;height:46px;display:flex;align-items:center;gap:5px;padding:0 max(8px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left));background:linear-gradient(rgba(0,0,0,.78),rgba(0,0,0,0))}
+      .pmTop b{font:700 13px var(--mono);color:var(--lm);letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:22vw}
+      .pmTop .sp{flex:1}
+      .pmTop button{height:34px;min-width:34px;padding:0 8px;border:1px solid #3b412d;background:rgba(10,11,8,.7);color:#d8dbcd;font:700 12px var(--mono);flex:none}
+      .pmTop button.on{background:var(--lm);color:#111;border-color:var(--lm)}
+      #pmM{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;min-width:0}
+      #pmStat{font:700 11px var(--mono);color:#d6d9cc;white-space:nowrap}
+      .pmZ{pointer-events:auto;position:absolute;top:50px;bottom:0;width:36%;touch-action:none}
+      #pmZL{left:0}#pmZR{right:0}
+      .pmB{position:absolute;border:2px solid rgba(227,240,76,.5);border-radius:50%;background:rgba(0,0,0,.28)}
+      .pmB::before,.pmB::after{content:'';position:absolute;background:rgba(227,240,76,.25)}
+      .pmB::before{left:50%;top:8%;bottom:8%;width:1px}.pmB::after{top:50%;left:8%;right:8%;height:1px}
+      .pmK,.pmTg{position:absolute;left:0;top:0;display:block}
+      .pmK{width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(90,209,255,.5);border:2px solid #5ad1ff}
+      .pmTg{width:14px;height:14px;margin:-7px 0 0 -7px;background:var(--lm);box-shadow:0 0 0 2px rgba(0,0,0,.5)}
+      .pmLb{position:absolute;bottom:max(4px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;font:700 10px var(--mono);color:#8e9381;letter-spacing:.04em}
+      #pmGo{pointer-events:auto;position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);height:52px;padding:0 22px;background:var(--lm);color:#111;border:0;font:700 15px var(--mono);white-space:nowrap}
+      #pm.rs #pmGo,body.pm-on #view:has(#rcOv .res) #cc{display:none}
+      #pm.busy #pmGo{background:rgba(10,11,8,.8);color:#d8dbcd;border:1px solid #3b412d;height:40px;font-size:13px}
+      body.pm-on #rcOv{place-items:center}
+      body.pm-on #rcOv .cd{font-size:84px}
+      body.pm-on #rcOv .live{top:52px;font-size:11px}
+      body.pm-on #rcOv .res,body.pm-on #rcOv .rdy{max-width:27vw;min-width:170px;padding:10px 12px;max-height:calc(100% - 130px);margin-top:-20px}
+      body.pm-on #rcOv .res h3{font-size:38px}
+      body.pm-on #rcOv .res .sc{font-size:12px}
+      body.pm-on #rcOv .res ul,body.pm-on #rcOv .gl,body.pm-on #rcOv .rdy p{display:none}
+      body.pm-on #rcOv .rdy b{font-size:17px}
+      body.pm-on #rcOv .res .row,body.pm-on #rcOv .rdy .row{flex-direction:column;flex-wrap:nowrap}
+      body.pm-on #rcOv .res button,body.pm-on #rcOv .rdy button{height:38px}
+      #pmRot{position:fixed;inset:0;z-index:95;background:#0a0b08;place-items:center;text-align:center;padding:24px}
+      #pmRot b{display:block;font:400 28px/1.2 var(--kr);margin:14px 0 8px}
+      #pmRot p{color:#a9ad9e;line-height:1.55;margin:0}
+      #pmRot .ic{font-size:64px;display:inline-block;animation:pmRot 1.8s ease-in-out infinite}
+      @keyframes pmRot{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
+      #pmRot button{margin-top:22px;height:44px;padding:0 18px;border:1px solid var(--ln);font:700 13px var(--mono)}
+      @media (orientation:portrait){body.pm-on #pmRot{display:grid}}
       #rcCal{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.7);display:none;place-items:center;padding:16px}
       #rcCal.on{display:grid}
       #rcCal .bx{background:var(--p);border:1px solid var(--lm);padding:20px;max-width:440px;width:100%}
@@ -205,7 +263,8 @@ a{color:inherit}
         <div class="sh">🎮 조종기로 따라 하기<span class="st2" id="rcSt">조종기 없음</span></div>
         <p id="rcTip">조종기를 USB로 연결하고 아무 스틱이나 움직이세요. 3초 카운트다운 뒤 영상과 같은 타이밍으로 스틱을 움직이면, 내 입력(하늘색)과 정답(라임)을 비교해 PASS를 줍니다.</p>
         <div class="tol"><span>판정</span><button data-tol="0" title="비슷하게만 돌면 통과 · 반응 여유 1초 · 필요한 회전의 35%면 만점 · 큰 입력 25%면 인정 · 추락 없음 · 높이 보조(기울기 보정·바닥 쿠션) · 통과 40점">쉬움</button><button data-tol="1" title="흐름 위주 · 반응 여유 0.8초 · 필요한 회전의 50%면 만점 · 큰 입력 35%면 인정 · 추락 없음 · 기울기 보정 · 통과 50점">보통</button><button data-tol="2" title="반응 여유 0.25초 · 필요한 회전의 85% · 큰 입력 70% · 보조 없음 · 바닥·장애물에 닿으면 추락 · 통과 80점">엄격</button></div>
-        <div class="row"><button class="go" id="rcGuideB" disabled>🪜 단계별 따라 하기</button><button id="rcGo" disabled>▶ 따라 하기 시작</button><button id="rcCalB" disabled>조종기 보정</button></div>
+        <div class="tol rp" id="rpRow"><span>반복</span><button data-rp="on" title="끝나면 결과를 2초 보여 주고 같은 구간을 바로 다시 시작">🔁 반복 연습</button><button data-rp="auto" title="연속 RETRY 2번이면 한 단계 느리게(1x→0.5x→0.25x), 그 속도에서 PASS 2번이면 한 단계 빠르게">자동 속도</button><button data-rp="adv" title="1x에서 PASS 3번이면 다음 STEP으로">PASS 3번→다음</button></div>
+        <div class="row"><button class="go" id="rcGuideB" disabled>🪜 단계별 따라 하기</button><button id="rcGo" disabled>▶ 따라 하기 시작</button><button id="rcCalB" disabled>조종기 보정</button><button id="pmB" disabled>📱 핸드폰 모드</button></div>
         <div class="bests" id="rcBest"></div>
       </div>
 <div id="rcCal" role="dialog" aria-modal="true" aria-labelledby="rcCalH"><div class="bx">
@@ -982,7 +1041,9 @@ function rcReadJson(k){try{const v=JSON.parse(localStorage.getItem(k)||'{}');ret
 function rcFindCal(id){const own=rcReadJson(RC_OWN);if(own[id])return own[id];
   for(const k of RC_SHARED){const m=rcReadJson(k);if(m[id]&&m[id].sticks)return m[id]}return null}
 function rcNorm(v,c){const o=v-c.center,sp=o>=0?c.max-c.center:c.center-c.min;if(!(sp>1e-6))return 0;return Math.max(-1,Math.min(1,o/sp*c.sign))}
-function rcPoll(){const ps=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];
+function rcPoll(){if(pm.on){if(!rcPad||!rcPad.touch){rcPad={id:'📱 터치 스틱',touch:1};rcCal=TCAL;rcUi()}rcUser=pmUser();return}
+  if(rcPad&&rcPad.touch){rcPad=null;rcCal=null;rcUser=null}
+  const ps=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];
   const p=ps.find(g=>g.connected&&g.axes.length>=4)||null;
   if(!p){if(rcPad){rcPad=null;rcCal=null;rcUser=null;rcUi()}return}
   if(!rcPad||rcPad.id!==p.id){rcPad={id:p.id};rcCal=rcFindCal(p.id);rcUi()}
@@ -995,17 +1056,19 @@ function rcUi(){const st=$('#rcSt');if(!st)return;
   const okMode=T&&mode!=='miss'&&mode!=='learn';
   const busy2=!!rcRun||rcCd>0||!!rcReady||!!rcGuide;
   $('#rcGo').disabled=!rcPad||!rcCal||!okMode||busy2;$('#rcGuideB').disabled=!rcPad||!rcCal||!T||busy2;
-  $('#rcCalB').disabled=!rcPad||busy2;
+  $('#rcCalB').disabled=!rcPad||!!rcPad.touch||busy2;$('#pmB').disabled=!T||busy2;$('#pmB').classList.toggle('go',COARSE&&!pm.on);
+  document.querySelectorAll('#rpRow [data-rp]').forEach(b=>b.classList.toggle('on',!!store.rp[b.dataset.rp]));
   $('#rcGo').textContent=typeof mode==='number'?`▶ STEP ${mode} 따라 하기`:'▶ 전체 따라 하기';
   document.querySelectorAll('#rc [data-tol]').forEach(b=>b.classList.toggle('on',+b.dataset.tol===store.rcTol));
-  $('#rcTip').textContent=!rcPad?'조종기를 USB로 연결하고 아무 스틱이나 움직이세요. 3초 카운트다운 뒤 영상과 같은 타이밍으로 스틱을 움직이면, 내 입력(하늘색)과 정답(라임)을 비교해 PASS를 줍니다.'
+  $('#rcTip').textContent=!rcPad?(COARSE?'핸드폰·태블릿이면 [📱 핸드폰 모드]로 화면 터치 스틱 연습을 할 수 있어요. ':'')+'조종기를 USB로 연결하고 아무 스틱이나 움직이세요. 3초 카운트다운 뒤 영상과 같은 타이밍으로 스틱을 움직이면, 내 입력(하늘색)과 정답(라임)을 비교해 PASS를 줍니다.'
     :!rcCal?'이 조종기는 아직 보정값이 없어요. [조종기 보정]으로 30초만에 맞춰 주세요. (드론에듀패스 실기·수색 시뮬에서 보정했다면 같은 브라우저에서 자동으로 불러옵니다.)'
     :!okMode?'실수·습득 화면에서는 따라 하기를 쓰지 않아요. 전체나 STEP을 고르세요.'
     :`따라 하기를 시작하면 정답 드론은 반투명 고스트, 하늘색 드론이 내 조종기로 나는 내 드론이에요 — 드론에듀패스 시뮬 M모드(아크로) 방식에 조금 무거운 기체, 레이트는 ${simRates.from}(${simRates.model==='actual'?`Actual ${simRates.roll.a}·${simRates.roll.b}°/s`:`RC ${simRates.roll.a} · Super ${simRates.roll.b}`}). 처음엔 0.5x·0.25x로 천천히, 🪜 단계별로 익히세요. 점수 = 회전량 60% + 스틱 흐름 40% — 비슷하게만 돌면 PASS(위치는 안 봐요 — 자유롭게 날아도 돼요).`;
-  rcBests()}
-function rcBests(){const el=$('#rcBest');if(!el||!T)return;const r=store.rc[T.id]||{},P=TOLS[store.rcTol].pass,o=[];
+  rcBests();pmUi()}
+function rcStore(){return rcPad&&rcPad.touch?(store.rcT=store.rcT||{}):store.rc}
+function rcBests(){const el=$('#rcBest');if(!el||!T)return;const r=rcStore()[T.id]||{},P=TOLS[store.rcTol].pass,o=[];
   T.steps.forEach((_,k)=>{const v=r['s'+(k+1)];o.push(`<span class="${v>=P?'p':''}">STEP ${k+1} ${v!=null?v+(v>=P?' ✓':''):'—'}</span>`)});
-  const a=r.all;o.push(`<span class="${a>=P?'p':''}">전체 ${a!=null?a+(a>=P?' ✓':''):'—'}</span>`);if(r.course)o.push('<span class="p">🪜 단계별 코스 완료</span>');el.innerHTML=o.join('')}
+  const a=r.all;o.push(`<span class="${a>=P?'p':''}">전체 ${a!=null?a+(a>=P?' ✓':''):'—'}</span>`);if(rcPad&&rcPad.touch)o.unshift('<span>📱 터치 기록</span>');if(r.course)o.push('<span class="p">🪜 단계별 코스 완료</span>');el.innerHTML=o.join('')}
 document.querySelectorAll('#rc [data-tol]').forEach(b=>b.onclick=()=>{store.rcTol=+b.dataset.tol;save();rcUi()});
 addEventListener('gamepadconnected',()=>{rcPoll();rcUi()});addEventListener('gamepaddisconnected',()=>{rcPoll();rcUi()});
 
@@ -1015,9 +1078,10 @@ function rcDrawUser(){if(!rcUser)return;const[l,r]=stickXY(rcUser);
     c.strokeStyle='#5ad1ff';c.lineWidth=4;c.beginPath();c.arc(x,y,W*.06,0,Math.PI*2);c.stroke();c.fillStyle='rgba(90,209,255,.35)';c.fill()}}
 
 // 따라 하기
-function rcStart(){if(!rcCal||!T)return;rcSaved={loop,spd};loop=false;playing=false;t=0;hold=0;update();myReset();
-  rcCd=3;stopVoice();rcUi();$('#rcOv').classList.add('on');$('#rcOv').innerHTML='<div class="cd">3</div>'}
-$('#rcGo').onclick=rcStart;
+function rcStart(quick){if(!rcCal||!T)return;if(rp){clearTimeout(rp.tm);rp.tm=0}if(rcRun||rcCd>0)return;
+  rcSaved={loop,spd};loop=false;playing=false;t=0;hold=0;update();myReset();
+  rcCd=quick===true?1:3;stopVoice();rcUi();$('#rcOv').classList.add('on');$('#rcOv').innerHTML=`<div class="cd">${Math.ceil(rcCd)}</div>`}
+$('#rcGo').onclick=()=>rcStart();
 function rcBegin(){rcCd=0;myReset();rcRun={mode,i0,i1,n:i1-i0+1,user:new Array(i1-i0+1).fill(null),path:new Array(i1-i0+1).fill(null),crashAt:-1,tol:TOLS[store.rcTol],spd};
   t=0;playing=true;lastKey='';$('#rcOv').innerHTML='<div class="live">● REC — 영상과 같이 스틱을 움직이세요</div>';rcUi()}
 function rcTick(dt){rcPoll();gReadyTick(dt);
@@ -1025,6 +1089,7 @@ function rcTick(dt){rcPoll();gReadyTick(dt);
   if(rcRun&&rcUser){const k=Math.min(rcRun.n-1,Math.floor(t*FPS));if(k>=0)rcRun.user[k]=rcUser.slice();
     if(playing){const was=myD.crashed;myStep(dt*rcRun.spd,rcUser,Math.min(i1,i0+Math.max(0,k)),rcRun.tol);if(myD.crashed&&!was){rcRun.crashAt=k;const lv=$('#rcOv .live');if(lv){lv.textContent='💥 추락 — 고스트를 끝까지 보세요';lv.style.color='var(--rd)'}}}}
   if(rcRun&&!playing&&t>=dur)rcFinish();
+  if(pm.on)pmDraw();
   if(rcUser&&src&&$('#tr').classList.contains('on')){if(!playing)sticks(Math.min(i1,i0+Math.floor(t*FPS)));rcDrawUser()}}
 // 빈 칸(화면이 느려 건너뛴 프레임)은 앞 값으로
 function rcFill(a){let last=null;for(let i=0;i<a.length;i++){if(a[i])last=a[i];else a[i]=last}let nx=null;for(let i=a.length-1;i>=0;i--){if(a[i])nx=a[i];else a[i]=nx}return a}
@@ -1079,21 +1144,23 @@ function rcFinish(){const R=rcRun;rcRun=null;loop=rcSaved.loop;spd=R.spd;
   else{C.steps.forEach((st,k)=>{const a=Math.max(0,st.a-R.i0),b=Math.min(R.n-1,st.b-R.i0);if(b>a)res.push({k:k+1,...rcScore(a,b,R)})})}
   const total=typeof R.mode==='number'?res[0].score:Math.round(res.reduce((s,r)=>s+r.score,0)/Math.max(1,res.length));
   const pass=total>=P&&(typeof R.mode==='number'||(R.tol.step?res.every(r=>r.score>=P-R.tol.step):true)&&!res.some(r=>r.noRot));
-  const rec=store.rc[T.id]=store.rc[T.id]||{};
+  const RS2=rcStore(),rec=RS2[T.id]=RS2[T.id]||{};
   // 최고 기록은 1x에서만 (느린 속도는 연습)
   if(R.spd===1){for(const r of res){const key='s'+r.k;if(rec[key]==null||r.score>rec[key])rec[key]=r.score}if(typeof R.mode!=='number'&&(rec.all==null||total>rec.all))rec.all=total;save()}
+  const rpA=!rcGuide&&store.rp.on?rpAfter(R,total,pass):null;
   const tips=[];for(const r of res)for(const m of r.miss.slice(0,2)){const nm=AXN[m.ax],dir=m.ax===0?(m.sg>0?'펀치(올림)':'컷(내림)'):AXD[m.ax][m.sg>0?1:0];
     tips.push(`STEP ${r.k} · ${nm} ${dir}: 정답 ${Math.round(m.pk*100)}% → 내 입력 ${Math.round(Math.max(0,m.best)*100)}%`)}
   const lines=res.map(r=>`<li>STEP ${r.k} — ${T.steps[r.k-1].t} <b style="float:right;color:${r.score>=P?'var(--lm)':'var(--rd)'}">${r.score}</b><br><small style="color:var(--mu)">스틱 ${r.stick} · 회전량 ${r.path}${r.rot?` (${r.rot.ax} 정답 ${r.rot.g}° → 내 ${r.rot.m}°)`:''}</small></li>`).join('')+(R.crashAt>=0?'<li style="color:var(--rd)">💥 비행 중 추락 — 추락 뒤 구간은 회전량 0점</li>':'');
   $('#rcOv').innerHTML=`<div class="res${pass?'':' bad'}"><h3>${pass?'PASS':'RETRY'}</h3>
     <div class="sc">${total}점 · 기준 ${P}점 (${R.tol.n})${R.spd<1?` · 속도 ${R.spd}x — 최고 기록은 1x만`:''}</div>
     <ul>${lines}</ul>${pass&&R.spd===1&&typeof R.mode!=='number'&&!store.m[T.id]?'<p style="margin:10px 0 0;color:var(--lm);font-size:13px">전체 PASS! 습득 화면에서 이 기술을 마스터로 표시할 수 있어요.</p>':''}${tips.length?`<ul>${tips.slice(0,4).map(x=>`<li>⚠ ${x}</li>`).join('')}</ul>`:''}
-    ${rcGuide?gResultRow(pass):'<div class="row"><button class="go" id="rcAgain">다시 하기</button><button id="rcClose">닫기</button></div>'}</div>`;
+    ${rcGuide?gResultRow(pass):rpA?rpFoot(rpA,R):'<div class="row"><button class="go" id="rcAgain">다시 하기</button><button id="rcClose">닫기</button></div>'}</div>`;
   if(rcGuide)gResultWire(pass);
+  else if(rpA)rpWire(rpA);
   else{$('#rcAgain').onclick=()=>rcStart();$('#rcClose').onclick=()=>{$('#rcOv').classList.remove('on');$('#rcOv').innerHTML='';myHide()}}
   playing=false;rcUi()}
 // 다른 단계·트릭으로 바꾸면 따라 하기 취소
-function rcCancel(){if(rcRun||rcCd>0||rcReady){rcRun=null;rcCd=0;rcReady=null;loop=rcSaved.loop}
+function rcCancel(){rpReset();if(rcRun||rcCd>0||rcReady){rcRun=null;rcCd=0;rcReady=null;loop=rcSaved.loop}
   if(!rcSwitching){if(rcGuide){clearTimeout(rcGuide.tm);rcGuide=null}myHide()}
   $('#rcOv').classList.remove('on');$('#rcOv').innerHTML='';rcUi()}
 
@@ -1112,7 +1179,7 @@ function gGo(){const g=rcGuide;if(!g)return;clearTimeout(g.tm);const it=g.list[g
   $('#rcOv').innerHTML=`<div class="rdy"><div class="gk">🪜 단계별 ${g.i+1} / ${g.list.length}</div><b>${gName(it)}</b>
     <p id="gRdyP">시작 자세 — 스틱 그림에서 하늘색 점(내 스틱)을 라임 네모(정답) 자리에 맞추세요</p><div class="bar2"><i id="gRdyB"></i></div>
     ${gLadder()}<div class="row"><button class="go" id="gNow">바로 시작</button><button id="gStop">그만</button></div></div>`;
-  $('#gNow').onclick=gCount;$('#gStop').onclick=gStop;rcUi()}
+  $('#gNow').onclick=gCount;$('#gStop').onclick=gStop;rcUi();if(pm.on)gCount()}
 function gCount(){if(!rcReady)return;rcReady=null;rcCd=3;$('#rcOv').innerHTML='<div class="cd">3</div>';rcUi()}
 function gStop(){myHide();const g=rcGuide;if(g){clearTimeout(g.tm);spd=g.spd0;$('#bSpd').textContent=spd+'x'}rcGuide=null;rcReady=null;rcCd=0;rcRun=null;loop=rcSaved.loop;
   $('#rcOv').classList.remove('on');$('#rcOv').innerHTML='';rcUi()}
@@ -1128,7 +1195,7 @@ function gResultRow(pass){const g=rcGuide,last=g.i>=g.list.length-1,it=g.list[g.
   const slow=it.m!=='all'&&it.sp>.25&&g.fails>=1;
   return `${gLadder()}<div class="row"><button class="go" id="gRetry">다시 하기</button>${slow?'<button id="gSlow">0.25x로 연습</button>':''}<button id="gSkip">건너뛰기</button><button id="gStop2">그만</button></div>`}
 function gResultWire(pass){const g=rcGuide,last=g.i>=g.list.length-1;
-  if(pass&&last){const rec=store.rc[T.id]=store.rc[T.id]||{};rec.course=true;save();const d=$('#gDone');if(d)d.onclick=gStop;const sp0=g.spd0;rcGuide=null;spd=sp0;$('#bSpd').textContent=spd+'x';rcBests();return}
+  if(pass&&last){const RS2=rcStore(),rec=RS2[T.id]=RS2[T.id]||{};rec.course=true;save();const d=$('#gDone');if(d)d.onclick=gStop;const sp0=g.spd0;rcGuide=null;spd=sp0;$('#bSpd').textContent=spd+'x';rcBests();return}
   const st=$('#gStop2');if(st)st.onclick=gStop;
   if(pass){g.fails=0;const nx=()=>{g.i++;gGo()};$('#gNext').onclick=nx;
     let n=3;g.tm=setTimeout(function tick(){n--;const a=$('#gAuto');if(!rcGuide||!a)return;if(n<=0)return nx();a.textContent=`${n}초 뒤 다음: ${gName(g.list[g.i+1])}`;g.tm=setTimeout(tick,1000)},1000)}
@@ -1160,8 +1227,94 @@ setInterval(()=>{if(cal&&rcPad&&rcPad.axes&&cal.center){let bi=-1,bd=0;rcPad.axe
   $('#rcCalA').textContent=bi>=0&&Math.abs(bd)>=.3?`축 ${bi} 움직임 ${bd>0?'+':''}${bd.toFixed(2)}`:''}
   if(cal&&rcPad&&!$('#tr').classList.contains('on'))rcPoll()},120);
 
+/* 🔁 반복 연습:
+   끝나면 결과를 2초 보여 주고 같은 구간을 바로 다시(카운트다운 1초). 멈출 때까지 계속, 시도·PASS·최고·최근 8번 막대.
+   자동 속도: 연속 RETRY 2번이면 한 단계 느리게(1→0.5→0.25x), 그 속도에서 PASS 2번이면 한 단계 빠르게. 최고 기록은 지금처럼 1x만.
+   PASS 3번→다음(끄면 같은 구간만): 1x PASS 3번이면 다음 STEP, 마지막 STEP 다음은 전체. 단계별 따라 하기(🪜)는 따로 돎. */
+store.rp=Object.assign({on:true,auto:true,adv:false},store.rp||{});
+let rp=null;const RP_SP=[1,.5,.25],RP_WAIT=2;
+function rpReset(){if(rp)clearTimeout(rp.tm);rp=null}
+function rpStat(){return rp&&rp.n?`시도 ${rp.n} · PASS ${rp.pass} · 최고 ${rp.best}`:''}
+function rpAfter(R,total,pass){const key=T.id+'|'+R.mode;
+  if(!rp||rp.key!==key){rpReset();rp={key,n:0,pass:0,best:0,hist:[],f:0,p:0,p1:0,tm:0}}
+  rp.n++;if(pass)rp.pass++;rp.best=Math.max(rp.best,total);rp.hist.push({s:total,p:pass});if(rp.hist.length>8)rp.hist.shift();
+  if(pass){rp.f=0;rp.p++;if(R.spd===1)rp.p1++}else{rp.p=0;rp.f++}
+  let msg='',adv=false;
+  if(store.rp.auto){const i=Math.max(0,RP_SP.indexOf(spd));
+    if(!pass&&rp.f>=2&&i<RP_SP.length-1){spd=RP_SP[i+1];rp.f=0;msg=`연속 RETRY 2번 — ${spd}x로 천천히`}
+    else if(pass&&rp.p>=2&&i>0){spd=RP_SP[i-1];rp.p=0;msg=`PASS 2번 — ${spd}x로 올림`}
+    $('#bSpd').textContent=spd+'x'}
+  if(store.rp.adv&&rp.p1>=3&&R.mode!=='all'){adv=true;msg=`1x PASS 3번 — 다음: ${typeof R.mode==='number'&&R.mode<T.steps.length?'STEP '+(R.mode+1):'전체'}`}
+  return{msg,adv,num:typeof R.mode==='number'}}
+function rpFoot(a){const wait=a.adv?3:RP_WAIT;
+  return `<div class="rpS"><span>${rpStat()}</span><span class="bars">${rp.hist.map(h=>`<i class="${h.p?'p':''}" style="height:${Math.max(10,h.s)}%"></i>`).join('')}</span></div>
+    ${a.msg?`<p class="rpM">${a.msg}</p>`:''}<div class="rpT" style="--d:${wait}s"><i></i></div>
+    <div class="row"><button class="go" id="rpNow">${a.adv?'다음 ▶':'지금 다시'}</button>${a.num&&!a.adv?'<button id="rpNx">다음 STEP ▶</button>':''}<button id="rpStop">⏸ 멈춤</button></div>`}
+function rpNext(){setMode(typeof mode==='number'&&mode<T.steps.length?mode+1:'all');rcStart(true)}
+function rpWire(a){const go=()=>{if(!rp)return;rp.tm=0;a.adv?rpNext():rcStart(true)};
+  rp.tm=setTimeout(go,(a.adv?3:RP_WAIT)*1000);
+  $('#rpNow').onclick=()=>{clearTimeout(rp.tm);go()};
+  const nx=$('#rpNx');if(nx)nx.onclick=()=>{clearTimeout(rp.tm);rpNext()};
+  $('#rpStop').onclick=rpStop}
+function rpStop(){if(rcGuide)return gStop();const keep=rp;if(keep){clearTimeout(keep.tm);keep.tm=0}rcCancel();rp=keep;myHide();rcUi()}
+document.querySelectorAll('#rpRow [data-rp]').forEach(b=>b.onclick=()=>{const k=b.dataset.rp;store.rp[k]=!store.rp[k];save();rcUi()});
+
+/* 📱 핸드폰 모드: 3D 화면만 전체 화면, 양쪽 아래 터치 스틱 둘(Mode 1·2는 MODE 단추 설정을 따름).
+   스로틀은 실제 FPV 조종기처럼 손을 떼도 그 자리, 나머지는 손을 떼면 가운데. 엄지를 댄 자리에 스틱이 옴(스로틀은 지금 값이 엄지 아래).
+   라임 네모 = 지금 정답 스틱 위치. 보정 없음, 기록은 조종기와 따로(store.rcT). 세로로 들면 '가로로 돌려 주세요'.
+   안드로이드는 전체 화면 + 가로 고정, 아이폰은 고정이 안 돼 안내만. */
+const COARSE=matchMedia('(pointer:coarse)').matches;
+const TCAL={touch:1};
+const pm={on:false,v:{L:[0,0],R:[0,0]},t:{},lock:null};
+function pmThr(){return store.mode===2?'L':'R'}
+function pmUser(){const{L,R}=pm.v;return store.mode===2?[(L[1]+1)/2,L[0],R[1],R[0]]:[(R[1]+1)/2,L[0],L[1],R[0]]}
+function pmR(){return Math.round(Math.max(48,Math.min(78,innerHeight*.18)))}
+function pmMove(s,e){const z=$('#pmZ'+s),r=z.getBoundingClientRect(),R=pmR(),c=pm.t[s],v=pm.v[s];
+  v[0]=clp((e.clientX-r.left-c.cx)/R,-1,1);v[1]=clp((c.cy-(e.clientY-r.top))/R,-1,1);pmDraw()}
+for(const s of['L','R']){const z=$('#pmZ'+s);
+  z.addEventListener('pointerdown',e=>{if(pm.t[s])return;e.preventDefault();try{z.setPointerCapture(e.pointerId)}catch(_){}
+    const r=z.getBoundingClientRect(),R=pmR(),y=e.clientY-r.top;
+    pm.t[s]={id:e.pointerId,cx:e.clientX-r.left,cy:s===pmThr()?y+pm.v[s][1]*R:y};pmMove(s,e)});
+  z.addEventListener('pointermove',e=>{const c=pm.t[s];if(c&&c.id===e.pointerId){e.preventDefault();pmMove(s,e)}});
+  const up=e=>{const c=pm.t[s];if(!c||c.id!==e.pointerId)return;pm.t[s]=null;pm.v[s][0]=0;if(s!==pmThr())pm.v[s][1]=0;pmDraw()};
+  z.addEventListener('pointerup',up);z.addEventListener('pointercancel',up);z.addEventListener('contextmenu',e=>e.preventDefault())}
+function pmDraw(){if(!pm.on)return;const R=pmR(),cur=src?src[Math.min(i1,i0+Math.max(0,Math.floor(t*FPS)))]:null,tg=cur?stickXY(cur.st):null;
+  for(const s of['L','R']){const z=$('#pmZ'+s),b=z.firstElementChild,k=b.querySelector('.pmK'),g=b.querySelector('.pmTg'),c=pm.t[s];
+    const cx=c?c.cx:z.clientWidth/2,cy=c?c.cy:z.clientHeight-R-30;
+    b.style.left=(cx-R)+'px';b.style.top=(cy-R)+'px';b.style.width=b.style.height=2*R+'px';
+    const v=pm.v[s];k.style.transform=`translate(${R+v[0]*R}px,${R-v[1]*R}px)`;
+    if(tg){const p=tg[s==='L'?0:1];g.style.display='';g.style.transform=`translate(${R+p[0]*R}px,${R-p[1]*R}px)`}else g.style.display='none'}}
+function pmUi(){if(!pm.on||!T)return;
+  $('#pmT').textContent=T.en.toUpperCase();
+  const ms=['all',...T.steps.map((_,k)=>k+1)];
+  $('#pmM').innerHTML=ms.map(m=>`<button data-m="${m}" class="${String(m)===String(mode)?'on':''}">${m==='all'?'전체':'S'+m}</button>`).join('');
+  $('#pmM').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(rcGuide)gStop();setMode(b.dataset.m==='all'?'all':+b.dataset.m)});
+  $('#pmSpd').textContent=spd+'x';$('#pmCam').textContent=cs.mode==='fpv'?'3D':'FPV';$('#pmTol').textContent=TOLS[store.rcTol].n;
+  $('#pmLbL').textContent=store.mode===2?'THR(그대로) / YAW':'PITCH / YAW';$('#pmLbR').textContent=store.mode===2?'PITCH / ROLL':'THR(그대로) / ROLL';
+  const busy=!!rcRun||rcCd>0||!!rcReady||!!rcGuide||!!(rp&&rp.tm);$('#pm').classList.toggle('busy',busy);$('#pm').classList.toggle('rs',!!$('#rcOv .res'));
+  $('#pmGo').textContent=busy?'⏸ 멈춤':(typeof mode==='number'?`▶ STEP ${mode} 시작`:'▶ 전체 시작')+(store.rp.on?' · 🔁':'');
+  $('#pmStat').textContent=rpStat()}
+async function pmEnter(){if(!T)return;pm.on=true;document.body.classList.add('pm-on');pm.t={};pm.v={L:[0,0],R:[0,0]};pm.v[pmThr()][1]=-.45;
+  if(mode==='miss'||mode==='learn')setMode('all');
+  rcPoll();rcUi();requestAnimationFrame(rs);
+  try{if(document.documentElement.requestFullscreen&&!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(_){}
+  try{await screen.orientation.lock('landscape')}catch(_){}
+  try{pm.lock=await navigator.wakeLock.request('screen')}catch(_){}
+  requestAnimationFrame(rs)}
+function pmExit(){if(!pm.on)return;if(rcGuide)gStop();else rcCancel();myHide();pm.on=false;pm.t={};document.body.classList.remove('pm-on');
+  try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(_){}try{screen.orientation.unlock()}catch(_){}
+  try{if(pm.lock)pm.lock.release()}catch(_){}pm.lock=null;
+  rcPoll();rcUi();requestAnimationFrame(rs)}
+$('#pmB').onclick=pmEnter;$('#pmX').onclick=pmExit;$('#pmRotX').onclick=pmExit;
+$('#pmGo').onclick=()=>{if($('#pm').classList.contains('busy'))return rpStop();rcStart()};
+$('#pmGd').onclick=()=>{if(rcGuide)return gStop();gStart()};
+$('#pmTol').onclick=()=>{if(rcRun||rcCd>0)return;store.rcTol=(store.rcTol+1)%TOLS.length;save();rcUi()};
+$('#pmSpd').onclick=()=>{$('#bSpd').click();pmUi()};
+$('#pmCam').onclick=()=>{$('#bCam').click();pmUi()};
+addEventListener('resize',()=>{if(pm.on)pmDraw()});
+
 /* ---------- routing ---------- */
-function route(){const h=location.hash.slice(1);if(h.startsWith('t-'))return openTrick(h.slice(2));T=null;stopVoice();$('#tr').classList.remove('on');$('#lib').style.display='';renderLib()}
+function route(){const h=location.hash.slice(1);if(pm.on&&!h.startsWith('t-'))pmExit();if(h.startsWith('t-'))return openTrick(h.slice(2));T=null;stopVoice();$('#tr').classList.remove('on');$('#lib').style.display='';renderLib()}
 addEventListener('hashchange',route);modeLbl();voLbl();route();
 }
 </script>
